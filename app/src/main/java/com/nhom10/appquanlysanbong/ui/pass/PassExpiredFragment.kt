@@ -5,7 +5,6 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.PassData
 import com.nhom10.appquanlysanbong.data.PassItem
 import com.nhom10.appquanlysanbong.databinding.FragmentPassExpiredBinding
 import com.nhom10.appquanlysanbong.ui.courts.CourtListFragment
@@ -20,23 +19,8 @@ class PassExpiredFragment : Fragment(R.layout.fragment_pass_expired) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val code = arguments?.getString(ARG_CODE) ?: "PS2026101700003"
-        passItem = PassData.samplePasses.firstOrNull { it.passCode == code }
-            ?: PassItem(
-                passCode = code,
-                courtName = "Sân B1 · Pickleball",
-                sportLabel = "Pickleball",
-                date = "Thứ Bảy, 17/10/2026",
-                time = "19:00 – 20:30",
-                totalVnd = 675_000,
-                depositVnd = 202_500,
-                remainVnd = 472_500,
-                timerBadge = "Hết hạn",
-                courtType = "Pickleball · Sơn acrylic",
-                duration = "1.5 giờ",
-                poster = "Nguyễn Văn H.",
-                deadline = "17:00 · 17/10/2026"
-            )
+        @Suppress("DEPRECATION")
+        passItem = requireArguments().getSerializable(ARG_ITEM) as PassItem
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -50,7 +34,7 @@ class PassExpiredFragment : Fragment(R.layout.fragment_pass_expired) {
         binding.tvPassCode.text = passItem.passCode
 
         binding.btnOtherPass.setOnClickListener {
-            navigator.navigateAsRoot(PassListFragment())
+            navigator.navigateAsRoot(PassMarketFragment())
         }
         binding.btnHome.setOnClickListener {
             navigator.navigateAsRoot(CourtListFragment())
@@ -63,9 +47,9 @@ class PassExpiredFragment : Fragment(R.layout.fragment_pass_expired) {
     }
 
     companion object {
-        private const val ARG_CODE = "pass_code"
-        fun newInstance(code: String) = PassExpiredFragment().apply {
-            arguments = Bundle().apply { putString(ARG_CODE, code) }
+        private const val ARG_ITEM = "pass_item"
+        fun newInstance(item: PassItem) = PassExpiredFragment().apply {
+            arguments = Bundle().apply { putSerializable(ARG_ITEM, item) }
         }
     }
 }

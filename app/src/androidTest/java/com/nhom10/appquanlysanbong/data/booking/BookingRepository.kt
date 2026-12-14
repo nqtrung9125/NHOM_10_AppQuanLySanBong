@@ -6,16 +6,15 @@ import com.nhom10.appquanlysanbong.data.courts.displayName
 import com.nhom10.appquanlysanbong.data.local.LocalRecords
 import com.nhom10.appquanlysanbong.data.local.json
 import com.nhom10.appquanlysanbong.data.session.Actor
-import com.nhom10.appquanlysanbong.data.session.DemoAccountRepository
+import com.nhom10.appquanlysanbong.data.local.demoCustomers
 import com.nhom10.appquanlysanbong.data.session.Role
 import com.nhom10.appquanlysanbong.data.session.SessionStore
 import java.util.UUID
 
 class BookingRepository(context: Context, private val clock: () -> Long = System::currentTimeMillis) {
     private val records = LocalRecords(context)
-    private val session = SessionStore(context)
+    private val session = SessionStore
     private val catalog = CourtCatalog(context)
-    private val accounts = DemoAccountRepository(context)
 
     fun mine(): List<Reservation> {
         val actor = session.current
@@ -43,6 +42,11 @@ class BookingRepository(context: Context, private val clock: () -> Long = System
         it.state == ReservationState.PASSING && ScheduleDays.startMillis(it.day, it.start) > clock()
     }
 
+    fun saveReservation(reservation: Reservation) = synchronized(lock) {
+        val existing = read().filterNot { it.id == reservation.id }
+        write(listOf(reservation) + existing)
+    }
+
     fun isFree(courtId: String, day: String, start: Int, end: Int): Boolean {
         val now = clock()
         return catalog.find(courtId)?.available == true && start in 5..21 && end in (start + 1)..22 &&
@@ -68,7 +72,7 @@ class BookingRepository(context: Context, private val clock: () -> Long = System
                 user
             } else {
                 requireRole(Role.RECEPTION)
-                require(accounts.find(customer.phone) == customer && customer.role == Role.CUSTOMER) { "Chọn khách hàng." }
+                require(customer in demoCustomers) { "Chọn khách hàng." }
                 customer
             }
             val court = requireNotNull(catalog.find(courtId)) { "Sân không còn trong danh mục." }
@@ -103,28 +107,6 @@ class BookingRepository(context: Context, private val clock: () -> Long = System
             else -> ReservationState.CANCELLED
         }
         it.copy(state = state, expiresAt = 0)
-    }
-
-    fun checkIn(id: String) = synchronized(lock) {
-        requireRole(Role.RECEPTION)
-        val reservations = read()
-        val booking = requireNotNull(reservations.find { it.id == id }) { "Không tìm thấy booking." }
-        require(BookingRules.isWithinCheckInWindow(booking, clock())) {
-            "Chỉ nhận sân cho phiếu đã cọc trong ngày, từ ${BookingRules.CHECK_IN_EARLY_MINUTES} phút trước giờ chơi đến khi hết giờ."
-        }
-        require(reservations.none { it.courtId == booking.courtId && it.state == ReservationState.CHECKED_IN }) {
-            "Sân vẫn đang thuê. Xác nhận trả sân trước khi nhận lượt tiếp theo."
-        }
-        require(catalog.find(booking.courtId)?.available == true) { "Sân tạm ngưng hoạt động." }
-        val checkedIn = booking.copy(state = ReservationState.CHECKED_IN)
-        write(reservations.map { if (it.id == id) checkedIn else it })
-        checkedIn
-    }
-
-    fun checkOut(id: String) = change(id) {
-        requireRole(Role.RECEPTION)
-        require(it.state == ReservationState.CHECKED_IN) { "Cần nhận sân trước khi trả sân." }
-        it.copy(state = ReservationState.COMPLETED)
     }
 
     fun refund(id: String) = change(id) {
@@ -193,7 +175,10 @@ class BookingRepository(context: Context, private val clock: () -> Long = System
                 it.getString("courtName"), it.getString("day"), it.getInt("start"), it.getInt("end"),
                 it.getInt("total"), ReservationState.valueOf(it.getString("state")), it.optLong("expires"),
                 it.optInt("pass"), it.optString("contact"),
-                DepositMethod.entries.find { method -> method.name == it.optString("depositMethod") })
+                DepositMethod.entries.find { method -> method.name == it.optString("depositMethod") },
+                it.optString("maMon").takeIf(String::isNotBlank),
+                it.optString("tenMon").takeIf(String::isNotBlank),
+                it.optString("passId").takeIf(String::isNotBlank))
             saved.copy(state = BookingRules.effectiveState(saved, now))
         }
     }
@@ -202,7 +187,8 @@ class BookingRepository(context: Context, private val clock: () -> Long = System
         json("id" to it.id, "owner" to it.ownerId, "court" to it.courtId, "courtName" to it.courtName,
             "day" to it.day, "start" to it.start, "end" to it.end, "total" to it.total,
             "state" to it.state.name, "expires" to it.expiresAt, "pass" to it.passPrice,
-            "contact" to it.contactName, "depositMethod" to it.depositMethod?.name)
+            "contact" to it.contactName, "depositMethod" to it.depositMethod?.name,
+            "maMon" to it.maMon.orEmpty(), "tenMon" to it.tenMon.orEmpty(), "passId" to it.passId.orEmpty())
     }
 
     private fun code(day: String) = "DS${day.replace("-", "")}-${UUID.randomUUID().toString().take(8).uppercase()}"

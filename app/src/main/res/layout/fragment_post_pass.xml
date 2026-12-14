@@ -229,8 +229,9 @@
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_input"
                 android:focusable="false"
+                android:inputType="none"
                 android:paddingHorizontal="14dp"
-                android:text="16:00, 16/10/2026"
+                android:text="—"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -239,19 +240,19 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Ghi chú cho người nhận (không bắt buộc)"
+                android:text="Giá pass (đồng)"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <EditText
-                android:id="@+id/et_note"
+                android:id="@+id/et_pass_price"
                 android:layout_width="match_parent"
                 android:layout_height="100dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_input"
                 android:gravity="top|start"
-                android:hint="Ví dụ: bận đột xuất, nhường sân"
+                android:inputType="number"
                 android:padding="14dp"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />

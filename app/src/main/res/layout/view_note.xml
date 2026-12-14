@@ -15,7 +15,8 @@
         android:layout_height="20dp"
         android:importantForAccessibility="no"
         android:scaleType="center"
-        android:src="@drawable/ic_ql_warning" />
+        android:src="@drawable/ic_ql_warning"
+        android:contentDescription="@null" />
 
     <TextView
         android:id="@+id/tvNoteText"

@@ -1,12 +1,10 @@
 package com.nhom10.appquanlysanbong.data.booking
 
 import com.nhom10.appquanlysanbong.data.Court
-import com.nhom10.appquanlysanbong.data.courts.rate
 import java.util.Calendar
 
 object BookingRules {
     const val HOLD_MINUTES = 15
-    const val CHECK_IN_EARLY_MINUTES = 15
     const val DEPOSIT_PERCENT = 30
     const val REFUND_HOURS = 12L
 
@@ -17,7 +15,8 @@ object BookingRules {
         val weekday = ScheduleDays.calendar(day).get(Calendar.DAY_OF_WEEK)
         val weekend = weekday == Calendar.SATURDAY || weekday == Calendar.SUNDAY
         return (start until end).sumOf { hour ->
-            court.rate(if (hour < 16) 0 else if (weekend) 2 else 1)
+            val priceIndex = if (hour < 16) 0 else if (weekend) 2 else 1
+            court.prices[priceIndex].hourlyRate
         }
     }
 
@@ -26,13 +25,6 @@ object BookingRules {
         reservation.courtId == courtId && reservation.day == day &&
             reservation.start < end && start < reservation.end &&
             effectiveState(reservation, now).occupiesSlot
-
-    fun isWithinCheckInWindow(reservation: Reservation, now: Long): Boolean {
-        if (reservation.state != ReservationState.PAID || reservation.day != ScheduleDays.date(now = now)) return false
-        val start = ScheduleDays.startMillis(reservation.day, reservation.start)
-        val end = ScheduleDays.startMillis(reservation.day, reservation.end)
-        return now >= start - CHECK_IN_EARLY_MINUTES * 60_000L && now < end
-    }
 
     fun effectiveState(reservation: Reservation, now: Long): ReservationState =
         if (reservation.state == ReservationState.HELD && reservation.expiresAt <= now) {

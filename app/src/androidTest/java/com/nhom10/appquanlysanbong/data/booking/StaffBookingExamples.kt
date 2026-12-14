@@ -3,7 +3,7 @@ package com.nhom10.appquanlysanbong.data.booking
 import com.nhom10.appquanlysanbong.data.Court
 import com.nhom10.appquanlysanbong.data.Sport
 import com.nhom10.appquanlysanbong.data.courts.displayName
-import com.nhom10.appquanlysanbong.data.session.DemoAccounts
+import com.nhom10.appquanlysanbong.data.local.demoCustomers
 import com.nhom10.appquanlysanbong.data.session.Role
 import java.util.Calendar
 
@@ -18,16 +18,14 @@ internal fun staffBookingExamples(courts: List<Court>, existing: List<Reservatio
     val tomorrow = ScheduleDays.date(1, now)
     val hour = ScheduleDays.calendar(today).apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
     val available = courts.filter(Court::available)
-    val customers = DemoAccounts.accounts.filter { it.role == Role.CUSTOMER }
+    val customers = demoCustomers
     val created = mutableListOf<Reservation>()
 
     fun add(state: ReservationState, sport: Sport, day: String, start: Int, end: Int) {
         val candidates = available.sortedBy { it.sport != sport }
         val court = candidates.firstOrNull { candidate ->
             (existing.asSequence() + created.asSequence()).none {
-                BookingRules.overlaps(it, candidate.id, day, start, end, now) ||
-                    (state == ReservationState.CHECKED_IN && it.courtId == candidate.id &&
-                        it.state == ReservationState.CHECKED_IN)
+                BookingRules.overlaps(it, candidate.id, day, start, end, now)
             }
         } ?: return
         val owner = customers[created.size % customers.size]

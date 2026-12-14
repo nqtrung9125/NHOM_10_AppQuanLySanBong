@@ -1,7 +1,5 @@
 package com.nhom10.appquanlysanbong.ui.booking
 
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
@@ -10,319 +8,352 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.BookingStatus
+import com.nhom10.appquanlysanbong.data.booking.Reservation
+import com.nhom10.appquanlysanbong.data.booking.ReservationState
+import com.nhom10.appquanlysanbong.data.booking.ScheduleDays
+import com.nhom10.appquanlysanbong.data.remote.AuthResult
+import com.nhom10.appquanlysanbong.data.remote.CustomerBookingRepository
+import com.nhom10.appquanlysanbong.data.remote.toReservation
+import com.nhom10.appquanlysanbong.data.session.Role
+import com.nhom10.appquanlysanbong.data.session.SessionStore
 import com.nhom10.appquanlysanbong.databinding.FragmentBookingDetailBinding
+import com.nhom10.appquanlysanbong.ui.common.WorkspaceContent.Tone
+import com.nhom10.appquanlysanbong.ui.common.statusBadge
+import com.nhom10.appquanlysanbong.ui.common.statusTone
 import com.nhom10.appquanlysanbong.ui.common.tintBackground
 import com.nhom10.appquanlysanbong.ui.common.vnd
-import com.nhom10.appquanlysanbong.ui.courts.CourtListFragment
 import com.nhom10.appquanlysanbong.ui.history.BookingHistoryFragment
+import kotlinx.coroutines.launch
 
-/** KH-20 Chi tiết booking: hiển thị thông tin chi tiết ứng với từng trạng thái đơn đặt sân. */
+/** KH-20 Chi tiết booking: hiển thị thông tin chi tiết ứng với từng trạng thái đơn đặt sân chuẩn Figma. */
 class BookingDetailFragment : Fragment(R.layout.fragment_booking_detail) {
 
     private var _binding: FragmentBookingDetailBinding? = null
     private val binding get() = _binding!!
 
-    private var status: BookingStatus = BookingStatus.DEPOSIT_PAID
-    private var customCourt: String? = null
-    private var customDate: String? = null
-    private var customTime: String? = null
-    private var customTotal: Int? = null
-    private var customDeposit: Int? = null
-    private var customCode: String? = null
+    private var bookingId: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let {
-            val statusName = it.getString(ARG_STATUS, BookingStatus.DEPOSIT_PAID.name)
-            status = try { BookingStatus.valueOf(statusName) } catch (e: Exception) { BookingStatus.DEPOSIT_PAID }
-            customCourt = it.getString(ARG_COURT)
-            customDate = it.getString(ARG_DATE)
-            customTime = it.getString(ARG_TIME)
-            if (it.containsKey(ARG_TOTAL)) customTotal = it.getInt(ARG_TOTAL)
-            if (it.containsKey(ARG_DEPOSIT)) customDeposit = it.getInt(ARG_DEPOSIT)
-            customCode = it.getString(ARG_CODE)
-        }
+        bookingId = arguments?.getString(ARG_CODE)
+            ?: arguments?.getString("booking_id")
+            ?: ""
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentBookingDetailBinding.bind(view)
 
-        val navigator = requireActivity() as Navigator
         binding.appbar.tvAppbarTitle.text = "Chi tiết booking"
         binding.appbar.btnBack.setOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
 
-        renderDetails(navigator)
+        loadAndRender()
     }
 
-    private fun getCourtIdFromName(name: String): String {
-        return when {
-            name.contains("A2") -> "A2"
-            name.contains("B1") -> "B1"
-            else -> "A1"
+    private fun loadAndRender() {
+        binding.appbar.tvAppbarTitle.text = "Đang tải phiếu đặt…"
+        binding.bookingContent.visibility = View.GONE
+        if (SessionStore.current.role == Role.CUSTOMER && bookingId.isNotBlank()) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val res = CustomerBookingRepository.detail(bookingId)
+                if (_binding != null && isAdded && res is AuthResult.Success && res.data != null) {
+                    val remoteBooking = res.data.toReservation()
+                    binding.appbar.tvAppbarTitle.text = "Chi tiết đặt sân"
+                    binding.bookingContent.visibility = View.VISIBLE
+                    renderBooking(remoteBooking)
+                } else if (_binding != null && res is AuthResult.Failure) {
+                    binding.appbar.tvAppbarTitle.text = res.message
+                }
+            }
         }
     }
 
-    private fun renderDetails(navigator: Navigator) {
+    private fun renderBooking(b: Reservation) {
         val ctx = requireContext()
+        val navigator = requireActivity() as Navigator
 
-        binding.tvStatusBadge.text = status.label
-        binding.tvStatusBadge.tintBackground(status.chipBg)
-        binding.tvStatusBadge.setTextColor(ContextCompat.getColor(ctx, status.chipText))
+        binding.tvCourtTitle.text = b.courtName
+        binding.tvBookingDatetime.text = "${b.dateLabel} · ${b.timeLabel}"
+        binding.tvBookingCode.text = b.id
+        binding.llPaymentRows.removeAllViews()
+        binding.btnPrimaryAction.visibility = View.VISIBLE
+        binding.btnPrimaryAction.isEnabled = true
+        binding.btnPrimaryAction.setBackgroundResource(R.drawable.bg_button_primary)
+        binding.btnPrimaryAction.tintBackground(null)
+        binding.btnPrimaryAction.setTextColor(ContextCompat.getColor(ctx, R.color.surface))
+        binding.tvFooterNote.visibility = View.GONE
 
-        when (status) {
-            BookingStatus.DEPOSIT_PAID -> {
-                binding.tvCourtTitle.text = customCourt ?: "Sân A1 · Cầu lông"
-                val dateStr = customDate ?: "Thứ Năm, 15/10/2026"
-                val timeStr = customTime ?: "17:00 – 19:00"
-                binding.tvBookingDatetime.text = "$dateStr · $timeStr"
-                binding.tvBookingCode.text = customCode ?: "DS2026101500012"
+        val beginsAt = ScheduleDays.startMillis(b.day, b.start, b.startTime.takeLast(2).toInt())
+        val isExpiredHold = b.state == ReservationState.HELD && b.expiresAt > 0 && b.expiresAt < System.currentTimeMillis()
+        val effectiveState = if (isExpiredHold) ReservationState.EXPIRED else b.state
+        val statusTone = b.statusTone(effectiveState)
+        binding.tvStatusBadge.statusBadge(statusTone)
 
-                val total = customTotal ?: 500_000
-                val deposit = customDeposit ?: 150_000
-                val remain = total - deposit
+        when (effectiveState) {
+            ReservationState.HELD -> {
+                binding.tvStatusBadge.text = "Chờ thanh toán cọc"
+                showBanner(
+                    "Vui lòng thanh toán cọc 30% trước ${ScheduleDays.deadline(b.expiresAt)}. Quá hạn, booking sẽ tự động hủy.",
+                    statusTone
+                )
 
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E0E7FF"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#C7D2FE"))
-                binding.tvBannerIcon.setTextColor(ContextCompat.getColor(ctx, R.color.brand))
-                binding.tvBannerText.text = "Bạn đã thanh toán cọc. Khi đến sân, ${deposit.vnd()} tiền cọc được khấu trừ vào tổng tiền sân."
-                binding.tvBannerText.setTextColor(Color.parseColor("#3730A3"))
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow("Cọc cần thanh toán (30%)", b.deposit.vnd(), isBrand = true)
+                addPaymentRow("Hạn thanh toán", ScheduleDays.deadline(b.expiresAt), isWarning = true)
+                addPaymentRow("Còn lại thanh toán tại sân", (b.total - b.deposit).vnd())
 
-                addPaymentRow("Tổng tiền sân", total.vnd())
-                addPaymentRow("Đã thanh toán cọc (30%)", deposit.vnd(), isBrand = true)
-                addPaymentRow("Thanh toán lúc", "Vừa xong · Ví điện tử")
-                addPaymentRow("Còn lại thanh toán tại sân", remain.vnd(), isBold = true)
-
-                binding.tvFooterNote.visibility = View.VISIBLE
-                binding.tvFooterNote.text = "Hủy trước giờ chơi ít nhất 12 giờ để được hoàn 100% tiền cọc."
-
-                binding.btnPrimaryAction.text = "Xem mã QR nhận sân"
+                binding.btnPrimaryAction.text = "Thanh toán cọc ${b.deposit.vnd()}"
                 binding.btnPrimaryAction.setOnClickListener {
-                    Toast.makeText(ctx, "Mã QR nhận sân: ${customCode ?: "DS2026101500012"}", Toast.LENGTH_SHORT).show()
-                }
-
-                binding.btnSecondaryAction.visibility = View.VISIBLE
-                binding.btnSecondaryAction.text = "Hủy booking & hoàn cọc"
-                binding.btnSecondaryAction.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2"))
-                binding.btnSecondaryAction.setTextColor(Color.parseColor("#DC2626"))
-                binding.btnSecondaryAction.setOnClickListener {
-                    navigator.navigateTo(CancelBookingFragment())
-                }
-            }
-
-            BookingStatus.PENDING_DEPOSIT -> {
-                binding.tvCourtTitle.text = customCourt ?: "Sân B1 · Pickleball"
-                binding.tvBookingDatetime.text = "Thứ Hai, 19/10/2026 · 18:00 – 19:30"
-                binding.tvBookingCode.text = "DS2026101900021"
-
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEF3C7"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FDE68A"))
-                binding.tvBannerIcon.setTextColor(Color.parseColor("#D97706"))
-                binding.tvBannerText.text = "Vui lòng thanh toán cọc 30% trước 09:56 (còn 14:32). Quá hạn, booking sẽ tự động hủy."
-                binding.tvBannerText.setTextColor(Color.parseColor("#92400E"))
-
-                addPaymentRow("Tổng tiền sân", "675.000đ")
-                addPaymentRow("Cọc cần thanh toán (30%)", "202.500đ", isBrand = true)
-                addPaymentRow("Hạn thanh toán", "09:56 · còn 14:32", isWarning = true)
-                addPaymentRow("Còn lại thanh toán tại sân", "472.500đ")
-
-                binding.btnPrimaryAction.text = "Thanh toán cọc 202.500đ"
-                binding.btnPrimaryAction.setOnClickListener {
-                    Toast.makeText(ctx, "Đã thanh toán cọc thành công", Toast.LENGTH_SHORT).show()
-                    navigator.navigateAsRoot(CourtListFragment())
+                    if (SessionStore.current.role == Role.CUSTOMER) {
+                        val methods = arrayOf("Ví điện tử", "Chuyển khoản ngân hàng")
+                        val methodCodes = arrayOf("VI_DIEN_TU", "NGAN_HANG")
+                        var chosen = 0
+                        androidx.appcompat.app.AlertDialog.Builder(ctx)
+                            .setTitle("Chọn phương thức thanh toán")
+                            .setSingleChoiceItems(methods, 0) { _, which -> chosen = which }
+                            .setNegativeButton("Hủy", null)
+                            .setPositiveButton("Thanh toán ${b.deposit.vnd()}") { _, _ ->
+                                if (!binding.btnPrimaryAction.isEnabled) return@setPositiveButton
+                                binding.btnPrimaryAction.isEnabled = false
+                                viewLifecycleOwner.lifecycleScope.launch {
+                                    val res = CustomerBookingRepository.payDeposit(
+                                        b.id, b.deposit.toLong(), methodCodes[chosen]
+                                    )
+                                    if (_binding == null || !isAdded) return@launch
+                                    binding.btnPrimaryAction.isEnabled = true
+                                    if (res is AuthResult.Success && res.data != null) {
+                                        val updated = res.data.toReservation()
+                                        Toast.makeText(ctx, "Đã thanh toán cọc thành công!", Toast.LENGTH_SHORT).show()
+                                        navigator.navigateTo(
+                                            BookingSuccessFragment.newInstance(
+                                                court = updated.courtName,
+                                                date = updated.dateLabel,
+                                                time = updated.timeLabel,
+                                                total = updated.total,
+                                                deposit = updated.deposit,
+                                                code = updated.id
+                                            )
+                                        )
+                                    } else if (res is AuthResult.Failure) {
+                                        Toast.makeText(ctx, res.message, Toast.LENGTH_LONG).show()
+                                    }
+                                }
+                            }
+                            .show()
+                    }
                 }
 
                 binding.btnSecondaryAction.visibility = View.VISIBLE
                 binding.btnSecondaryAction.text = "Hủy booking"
-                binding.btnSecondaryAction.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2"))
-                binding.btnSecondaryAction.setTextColor(Color.parseColor("#DC2626"))
+                binding.btnSecondaryAction.tintBackground(Tone.DANGER.surfaceColor)
+                binding.btnSecondaryAction.setTextColor(ContextCompat.getColor(ctx, Tone.DANGER.textColor))
                 binding.btnSecondaryAction.setOnClickListener {
-                    navigator.navigateTo(CancelBookingFragment())
+                    navigator.navigateTo(CancelBookingFragment.newInstance(b.id))
                 }
             }
 
-            BookingStatus.REFUNDED -> {
-                binding.tvCourtTitle.text = "Sân A1 · Cầu lông"
-                binding.tvBookingDatetime.text = "Thứ Bảy, 10/10/2026 · 19:00 – 20:00"
-                binding.tvBookingCode.text = "DS2026101000005"
+            ReservationState.PAID -> {
+                val isReceivedPass = b.passPrice == -1
+                val isExpiredPass = b.passPrice == -2
+                binding.tvStatusBadge.text = if (isReceivedPass) "Nhận chuyển nhượng" else "Đã thanh toán cọc"
+                val message = when {
+                    isExpiredPass -> "Tin pass đã hết hạn mà chưa có người nhận. Booking vẫn thuộc về bạn, vui lòng đến sân đúng giờ."
+                    isReceivedPass -> {
+                        val sender = b.contactName.ifBlank { "người đăng" }
+                        "Bạn đã nhận booking từ $sender. Tiền cọc ${b.deposit.vnd()} đã chuyển sang booking của bạn."
+                    }
+                    else -> "Bạn đã thanh toán cọc. Khi đến sân, ${b.deposit.vnd()} tiền cọc được khấu trừ vào tổng tiền sân."
+                }
+                showBanner(message, if (isExpiredPass) Tone.NEUTRAL else statusTone)
 
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#DCFCE7"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#BBF7D0"))
-                binding.tvBannerIcon.setTextColor(Color.parseColor("#16A34A"))
-                binding.tvBannerText.text = "Booking đã hủy hợp lệ theo chính sách. Tiền cọc 75.000đ được hoàn về phương thức thanh toán ban đầu."
-                binding.tvBannerText.setTextColor(Color.parseColor("#166534"))
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow(
+                    if (isReceivedPass) "Tiền cọc đã chuyển (30%)" else "Đã thanh toán cọc (30%)",
+                    b.deposit.vnd(),
+                    isBrand = true
+                )
+                if (isExpiredPass) {
+                    addPaymentRow("Tin pass", "Hết hạn", isBold = true)
+                }
+                addPaymentRow("Còn lại thanh toán tại sân", (b.total - b.deposit).vnd(), isBold = true)
+                if (isReceivedPass) {
+                    val sender = b.contactName.ifBlank { "người đăng" }
+                    addPaymentRow("Nguồn", "Nhận từ $sender (pass sân)")
+                }
 
-                addPaymentRow("Tổng tiền sân", "250.000đ")
-                addPaymentRow("Đã thanh toán cọc (30%)", "75.000đ")
-                addPaymentRow("Hoàn cọc", "75.000đ", isSuccess = true)
-                addPaymentRow("Hoàn về", "Ví điện tử · 1–3 ngày")
+                binding.tvFooterNote.visibility = View.VISIBLE
+                binding.tvFooterNote.text = when {
+                    isExpiredPass -> "Nếu không đến sau 15 phút, booking bị hủy và bạn mất cọc."
+                    isReceivedPass -> "Đến trong vòng 15 phút sau giờ bắt đầu. Quá giờ, booking bị hủy và không hoàn cọc."
+                    else -> "Hủy trước giờ chơi ít nhất 12 giờ để đủ điều kiện gửi yêu cầu hoàn cọc."
+                }
 
-                binding.btnPrimaryAction.text = "Đặt lại sân này"
+                binding.btnPrimaryAction.text = "Xem mã đặt sân"
                 binding.btnPrimaryAction.setOnClickListener {
-                    val courtId = getCourtIdFromName(binding.tvCourtTitle.text.toString())
-                    navigator.navigateTo(BookingFragment.newInstance(courtId))
+                    navigator.navigateTo(
+                        BookingSuccessFragment.newInstance(
+                            court = b.courtName,
+                            date = b.dateLabel,
+                            time = b.timeLabel,
+                            total = b.total,
+                            deposit = b.deposit,
+                            code = b.id
+                        )
+                    )
+                }
+
+                if (beginsAt <= System.currentTimeMillis()) {
+                    binding.btnSecondaryAction.visibility = View.GONE
+                } else {
+                    binding.btnSecondaryAction.visibility = View.VISIBLE
+                    binding.btnSecondaryAction.text = "Hủy phiếu đặt"
+                    binding.btnSecondaryAction.tintBackground(Tone.DANGER.surfaceColor)
+                    binding.btnSecondaryAction.setTextColor(ContextCompat.getColor(ctx, Tone.DANGER.textColor))
+                    binding.btnSecondaryAction.setOnClickListener {
+                        navigator.navigateTo(CancelBookingFragment.newInstance(b.id))
+                    }
                 }
             }
 
-            BookingStatus.FORFEITED -> {
-                binding.tvCourtTitle.text = "Sân B1 · Pickleball"
-                binding.tvBookingDatetime.text = "Thứ Năm, 08/10/2026 · 18:00 – 19:00"
-                binding.tvBookingCode.text = "DS2026100800014"
+            ReservationState.PASSING -> {
+                binding.tvStatusBadge.text = "Đang pass"
+                showBanner("Tin pass đang hiển thị cho khách hàng khác.", statusTone)
+                val deadlineStr = ScheduleDays.deadline(beginsAt)
 
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FECACA"))
-                binding.tvBannerIcon.setTextColor(Color.parseColor("#DC2626"))
-                binding.tvBannerText.text = "Bạn không đến sau 15 phút kể từ giờ bắt đầu nên booking đã bị hủy và tiền cọc không được hoàn lại."
-                binding.tvBannerText.setTextColor(Color.parseColor("#991B1B"))
-
-                addPaymentRow("Tổng tiền sân", "450.000đ")
-                addPaymentRow("Đã thanh toán cọc (30%)", "135.000đ")
-                addPaymentRow("Mất cọc", "135.000đ", isDanger = true)
-                addPaymentRow("Lý do", "Không đến sau 15 phút")
-
-                binding.btnPrimaryAction.text = "Đặt lại sân này"
-                binding.btnPrimaryAction.setOnClickListener {
-                    val courtId = getCourtIdFromName(binding.tvCourtTitle.text.toString())
-                    navigator.navigateTo(BookingFragment.newInstance(courtId))
-                }
-            }
-
-            BookingStatus.CANCELLED -> {
-                binding.tvCourtTitle.text = "Sân A2 · Cầu lông"
-                binding.tvBookingDatetime.text = "Thứ Ba, 06/10/2026 · 20:00 – 21:00"
-                binding.tvBookingCode.text = "DS2026100600003"
-
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F3F4F6"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E5E7EB"))
-                binding.tvBannerIcon.setTextColor(Color.parseColor("#4B5563"))
-                binding.tvBannerText.text = "Booking đã tự động hủy do chưa thanh toán cọc trước hạn. Bạn không bị trừ tiền."
-                binding.tvBannerText.setTextColor(Color.parseColor("#374151"))
-
-                addPaymentRow("Tổng tiền sân", "300.000đ")
-                addPaymentRow("Cọc cần thanh toán (30%)", "90.000đ")
-                addPaymentRow("Trạng thái thanh toán", "Chưa thanh toán")
-                addPaymentRow("Lý do hủy", "Quá hạn thanh toán cọc")
-
-                binding.btnPrimaryAction.text = "Đặt lại sân này"
-                binding.btnPrimaryAction.setOnClickListener {
-                    val courtId = getCourtIdFromName(binding.tvCourtTitle.text.toString())
-                    navigator.navigateTo(BookingFragment.newInstance(courtId))
-                }
-            }
-
-            BookingStatus.COMPLETED -> {
-                binding.tvCourtTitle.text = "Sân A2 · Cầu lông"
-                binding.tvBookingDatetime.text = "Chủ Nhật, 11/10/2026 · 16:00 – 17:00"
-                binding.tvBookingCode.text = "DS2026101100007"
-
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E0E7FF"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#C7D2FE"))
-                binding.tvBannerIcon.setTextColor(ContextCompat.getColor(ctx, R.color.brand))
-                binding.tvBannerText.text = "Cảm ơn bạn đã sử dụng sân. Tiền cọc đã được khấu trừ vào tổng tiền sân."
-                binding.tvBannerText.setTextColor(Color.parseColor("#3730A3"))
-
-                addPaymentRow("Tổng tiền sân", "300.000đ")
-                addPaymentRow("Cọc đã khấu trừ (30%)", "-90.000đ", isBrand = true)
-                addPaymentRow("Đã thanh toán tại sân", "210.000đ", isBold = true)
-
-                binding.btnPrimaryAction.text = "Đặt lại sân này"
-                binding.btnPrimaryAction.setOnClickListener {
-                    val courtId = getCourtIdFromName(binding.tvCourtTitle.text.toString())
-                    navigator.navigateTo(BookingFragment.newInstance(courtId))
-                }
-            }
-
-            BookingStatus.PASSING -> {
-                binding.tvCourtTitle.text = customCourt ?: "Sân A3 · Cầu lông"
-                val dateStr = customDate ?: "Thứ Sáu, 16/10/2026"
-                val timeStr = customTime ?: "18:00 – 20:00"
-                binding.tvBookingDatetime.text = "$dateStr · $timeStr"
-                binding.tvBookingCode.text = customCode ?: "DS2026101600031"
-
-                val total = customTotal ?: 400_000
-                val deposit = customDeposit ?: 120_000
-
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#E0E7FF"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#C7D2FE"))
-                binding.tvBannerIcon.setTextColor(ContextCompat.getColor(ctx, R.color.brand))
-                binding.tvBannerText.text = "Tin pass đang hiển thị cho khách hàng khác. Nếu có người nhận, bạn nhận lại ${deposit.vnd()} tiền cọc."
-                binding.tvBannerText.setTextColor(Color.parseColor("#3730A3"))
-
-                addPaymentRow("Tổng tiền sân", total.vnd())
-                addPaymentRow("Đã thanh toán cọc (30%)", deposit.vnd())
-                addPaymentRow("Tin pass", "Hết hạn 16:00 · 16/10")
-                addPaymentRow("Nhận lại khi pass thành công", deposit.vnd(), isBrand = true)
-                addPaymentRow("Phí pass", "0đ")
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow("Đã thanh toán cọc (30%)", b.deposit.vnd())
+                addPaymentRow("Tin pass", "Hết hạn $deadlineStr", isBold = true)
+                addPaymentRow("Giá pass", b.passPrice.vnd(), isBrand = true)
+                addPaymentRow("Phí pass", "0đ", isSuccess = true)
 
                 binding.btnPrimaryAction.text = "Gỡ tin pass"
-                binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FEE2E2"))
-                binding.btnPrimaryAction.setTextColor(Color.parseColor("#DC2626"))
+                binding.btnPrimaryAction.setBackgroundResource(R.drawable.bg_outline)
+                binding.btnPrimaryAction.tintBackground(Tone.DANGER.surfaceColor)
+                binding.btnPrimaryAction.setTextColor(ContextCompat.getColor(ctx, Tone.DANGER.textColor))
                 binding.btnPrimaryAction.setOnClickListener {
-                    Toast.makeText(ctx, "Đã gỡ tin pass thành công", Toast.LENGTH_SHORT).show()
-                    navigator.navigateAsRoot(BookingHistoryFragment())
+                    val passId = b.passId ?: return@setOnClickListener
+                    binding.btnPrimaryAction.isEnabled = false
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val result = CustomerBookingRepository.withdrawPass(passId)
+                        if (_binding == null) return@launch
+                        binding.btnPrimaryAction.isEnabled = true
+                        if (result is AuthResult.Success && result.data == true) {
+                            Toast.makeText(ctx, "Đã gỡ tin pass sân.", Toast.LENGTH_SHORT).show()
+                            loadAndRender()
+                        } else if (result is AuthResult.Failure) {
+                            Toast.makeText(ctx, result.message, Toast.LENGTH_LONG).show()
+                        }
+                    }
                 }
+                binding.btnSecondaryAction.visibility = View.GONE
             }
 
-            BookingStatus.TRANSFERRED -> {
-                binding.tvCourtTitle.text = customCourt ?: "Sân A3 · Cầu lông"
-                val dateStr = customDate ?: "Thứ Sáu, 16/10/2026"
-                val timeStr = customTime ?: "18:00 – 20:00"
-                binding.tvBookingDatetime.text = "$dateStr · $timeStr"
-                binding.tvBookingCode.text = customCode ?: "DS2026101600031"
+            ReservationState.TRANSFERRED -> {
+                binding.tvStatusBadge.text = "Đã chuyển nhượng"
+                showBanner("Phiếu đã chuyển cho ${b.contactName.ifBlank { "khách nhận" }}.", statusTone)
 
-                val total = customTotal ?: 400_000
-                val deposit = customDeposit ?: 120_000
-
-                binding.bannerInfo.setBackgroundResource(R.drawable.bg_outline)
-                binding.bannerInfo.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#DCFCE7"))
-                binding.tvBannerIcon.text = "i"
-                binding.tvBannerIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-                binding.tvBannerIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#BBF7D0"))
-                binding.tvBannerIcon.setTextColor(Color.parseColor("#16A34A"))
-                binding.tvBannerText.text = "Booking đã chuyển cho Lê H. N. lúc 10:32. Bạn đã nhận lại ${deposit.vnd()} tiền cọc."
-                binding.tvBannerText.setTextColor(Color.parseColor("#166534"))
-
-                addPaymentRow("Tổng tiền sân", total.vnd())
-                addPaymentRow("Tiền cọc nhận lại", deposit.vnd(), isSuccess = true)
-                addPaymentRow("Người nhận", "Lê H. N.")
-                addPaymentRow("Nhận lại qua", "Ví điện tử · 1–3 ngày")
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow("Giá pass đã ghi nhận", b.passPrice.vnd())
+                addPaymentRow("Người nhận", b.contactName.ifBlank { "Khách nhận pass" })
                 addPaymentRow("Quyền sử dụng sân", "Đã chuyển cho người nhận")
 
                 binding.btnPrimaryAction.text = "Về lịch sử đặt sân"
                 binding.btnPrimaryAction.setOnClickListener {
                     navigator.navigateAsRoot(BookingHistoryFragment())
                 }
+                binding.btnSecondaryAction.visibility = View.GONE
+            }
+
+            ReservationState.REFUND_REQUESTED, ReservationState.REFUNDED -> {
+                val status = b.refundLabel ?: effectiveState.label
+                binding.tvStatusBadge.text = status
+                showBanner(status, statusTone)
+
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow("Tiền cọc đã thu", b.paidDeposit.vnd())
+                b.refundAmount?.let { amount ->
+                    val label = when (b.refundStatus) {
+                        "THANH_CONG" -> "Số tiền đã hoàn"
+                        "DA_DUYET" -> "Số tiền được duyệt"
+                        else -> "Số tiền đề nghị"
+                    }
+                    addPaymentRow(label, amount.vnd(), isSuccess = b.refundStatus == "THANH_CONG")
+                }
+
+                binding.btnPrimaryAction.text = "Đặt lại sân này"
+                binding.btnPrimaryAction.setOnClickListener {
+                    navigator.navigateTo(BookingFragment.newInstance(b.courtId))
+                }
+                binding.btnSecondaryAction.visibility = View.GONE
+            }
+
+            ReservationState.CANCELLED, ReservationState.EXPIRED -> {
+                binding.tvStatusBadge.text = if (effectiveState == ReservationState.EXPIRED) "Hết hạn giữ sân" else "Đã hủy"
+                val message = if (effectiveState == ReservationState.EXPIRED)
+                    "Đã quá thời hạn giữ sân." else "Phiếu đặt đã được hủy."
+                showBanner(message, statusTone)
+
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow("Cọc cần thanh toán (30%)", b.deposit.vnd())
+                addPaymentRow("Trạng thái thanh toán", if (effectiveState == ReservationState.EXPIRED) "Hết hạn giữ sân" else "Đã hủy")
+
+                binding.btnPrimaryAction.text = "Đặt lại sân này"
+                binding.btnPrimaryAction.setOnClickListener {
+                    navigator.navigateTo(BookingFragment.newInstance(b.courtId))
+                }
+                binding.btnSecondaryAction.visibility = View.GONE
+            }
+
+            ReservationState.CHECKED_IN -> {
+                val status = if (b.awaitingSettlement) "Chờ tất toán" else "Đang sử dụng sân"
+                binding.tvStatusBadge.text = status
+                showBanner(status, statusTone)
+                addPaymentRow("Tiền sân đã chốt", b.total.vnd())
+                addPaymentRow("Tiền cọc đã thu", b.paidDeposit.vnd())
+                binding.btnPrimaryAction.visibility = View.GONE
+                binding.btnSecondaryAction.visibility = View.GONE
+            }
+
+            ReservationState.COMPLETED -> {
+                binding.tvStatusBadge.text = "Hoàn thành"
+                showBanner("Cảm ơn bạn đã sử dụng sân. Tiền cọc đã được khấu trừ vào tổng tiền sân.", statusTone)
+
+                addPaymentRow("Tổng tiền sân", b.total.vnd())
+                addPaymentRow("Cọc đã khấu trừ (30%)", "-${b.paidDeposit.vnd()}", isBrand = true)
+                addPaymentRow("Tất toán", "Xem hóa đơn trong lịch sử đặt sân")
+
+                binding.btnPrimaryAction.text = "Đặt lại sân này"
+                binding.btnPrimaryAction.setOnClickListener {
+                    navigator.navigateTo(BookingFragment.newInstance(b.courtId))
+                }
+                binding.btnSecondaryAction.visibility = View.GONE
             }
         }
     }
 
-    private fun addPaymentRow(label: String, value: String, isBrand: Boolean = false, isBold: Boolean = false, isSuccess: Boolean = false, isDanger: Boolean = false, isWarning: Boolean = false) {
+    private fun showBanner(message: String, tone: Tone) {
+        val textColor = ContextCompat.getColor(requireContext(), tone.textColor)
+        binding.bannerInfo.tintBackground(tone.surfaceColor)
+        binding.tvBannerIcon.tintBackground(R.color.surface)
+        binding.tvBannerIcon.setTextColor(textColor)
+        binding.tvBannerText.setTextColor(textColor)
+        binding.tvBannerText.text = message
+    }
+
+    private fun addPaymentRow(
+        label: String,
+        value: String,
+        isBrand: Boolean = false,
+        isBold: Boolean = false,
+        isSuccess: Boolean = false,
+        isDanger: Boolean = false,
+        isWarning: Boolean = false
+    ) {
         val ctx = requireContext()
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -336,21 +367,24 @@ class BookingDetailFragment : Fragment(R.layout.fragment_booking_detail) {
 
         val tvLabel = TextView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            this.text = label
+            text = label
             textSize = 13f
             setTextColor(ContextCompat.getColor(ctx, R.color.text_muted))
         }
 
         val tvValue = TextView(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-            this.text = value
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            text = value
             textSize = 13f
             setTextColor(
                 when {
                     isBrand -> ContextCompat.getColor(ctx, R.color.brand)
-                    isSuccess -> Color.parseColor("#16A34A")
-                    isDanger -> Color.parseColor("#DC2626")
-                    isWarning -> Color.parseColor("#D97706")
+                    isSuccess -> ContextCompat.getColor(ctx, Tone.SUCCESS.textColor)
+                    isDanger -> ContextCompat.getColor(ctx, Tone.DANGER.textColor)
+                    isWarning -> ContextCompat.getColor(ctx, Tone.WARNING.textColor)
                     else -> ContextCompat.getColor(ctx, R.color.text_primary)
                 }
             )
@@ -372,16 +406,14 @@ class BookingDetailFragment : Fragment(R.layout.fragment_booking_detail) {
     }
 
     companion object {
-        private const val ARG_STATUS = "status"
-        private const val ARG_COURT = "court"
-        private const val ARG_DATE = "date"
-        private const val ARG_TIME = "time"
-        private const val ARG_TOTAL = "total"
-        private const val ARG_DEPOSIT = "deposit"
         private const val ARG_CODE = "code"
 
+        fun forBooking(code: String) = BookingDetailFragment().apply {
+            arguments = Bundle().apply { putString(ARG_CODE, code) }
+        }
+
         fun newInstance(
-            status: BookingStatus,
+            status: Any? = null,
             court: String? = null,
             date: String? = null,
             time: String? = null,
@@ -390,13 +422,7 @@ class BookingDetailFragment : Fragment(R.layout.fragment_booking_detail) {
             code: String? = null
         ) = BookingDetailFragment().apply {
             arguments = Bundle().apply {
-                putString(ARG_STATUS, status.name)
-                putString(ARG_COURT, court)
-                putString(ARG_DATE, date)
-                putString(ARG_TIME, time)
-                if (total != null) putInt(ARG_TOTAL, total)
-                if (deposit != null) putInt(ARG_DEPOSIT, deposit)
-                putString(ARG_CODE, code)
+                if (code != null) putString(ARG_CODE, code)
             }
         }
     }
