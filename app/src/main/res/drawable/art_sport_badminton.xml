@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+
+    <path android:fillColor="@color/sport_art_background"
+        android:pathData="M0,0H320V160H0Z" />
+    <path android:fillColor="@color/sport_art_arch"
+        android:pathData="M0,120C65,24 129,-4 211,-5H320V68C247,25 180,32 132,70C95,99 84,139 74,160H0Z" />
+    <path android:strokeColor="@color/sport_art_halo" android:strokeWidth="1"
+        android:pathData="M-6,118C81,22 153,7 224,20C264,26 294,35 324,48 M-8,133C69,44 148,18 204,28C253,33 288,43 321,59" />
+    <path android:fillColor="@color/sport_art_deep"
+        android:pathData="M79,50H241L291,127L278,143H42L29,127Z" />
+    <path android:fillColor="@color/sport_art_badminton"
+        android:pathData="M79,47H241L291,127H29Z" />
+    <path android:fillColor="@color/sport_art_badminton_service"
+        android:pathData="M121,55H199L217,117H103Z" />
+    <path android:strokeColor="@color/sport_art_lines" android:strokeWidth="2" android:strokeLineJoin="round"
+        android:pathData="M88,55H232L270,117H50Z M105,55L76,117 M215,55L244,117 M81,66H239 M61,105H259 M72,83H248 M160,55V74 M160,96V117" />
+    <path android:strokeColor="@color/sport_art_deep" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M67,82V69 M253,82V69 M67,70C129,78 191,78 253,70" />
+    <path android:strokeColor="@color/sport_art_mint" android:strokeWidth="1.4" android:strokeLineCap="round"
+        android:pathData="M67,68C129,75 191,75 253,68" />
+    <path android:fillColor="@color/sport_art_deep" android:fillAlpha="0.32"
+        android:pathData="M207,115A26,6 0,1 0 259,115A26,6 0,1 0 207,115Z" />
+    <path android:fillColor="@color/sport_art_lines" android:strokeColor="@color/sport_art_deep"
+        android:strokeWidth="1.4" android:strokeLineJoin="round"
+        android:pathData="M209,97L229,64Q231,59 237,63L255,79Q259,83 253,86L222,108Z" />
+    <path android:strokeColor="@color/sport_art_badminton" android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M213,100L236,65 M216,103L243,70 M219,105L249,75 M222,108L255,81 M225,86L237,96" />
+    <path android:fillColor="@color/sport_art_mint" android:strokeColor="@color/sport_art_deep" android:strokeWidth="1.4"
+        android:pathData="M209,97L222,108L216,113A8,8 0,0 1 205,102Z" />
+    <path android:fillColor="@color/sport_art_mint"
+        android:pathData="M56,43H69V45H56Z M251,44H265V46H251Z M91,138H112V140H91Z M210,138H229V140H210Z" />
+</vector>

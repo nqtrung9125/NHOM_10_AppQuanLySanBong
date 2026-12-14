@@ -2,46 +2,81 @@ package com.nhom10.appquanlysanbong.ui.common
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import com.nhom10.appquanlysanbong.R
 import com.nhom10.appquanlysanbong.databinding.ItemQlMenuBinding
-import kotlin.math.roundToInt
+import com.nhom10.appquanlysanbong.ui.common.WorkspaceContent.Tone
 
-internal data class StaffAction(val title: String, val icon: Int, val select: () -> Unit)
+internal data class StaffAction(
+    val title: String,
+    val icon: Int,
+    val description: String? = null,
+    val tone: Tone = Tone.INFO,
+    val select: () -> Unit
+)
 
-/** Dòng thao tác dạng thẻ kế thừa bố cục ở bản Downloads. */
 internal fun WorkspaceContent.actions(context: Context, title: String, vararg items: StaffAction) {
-    heading(title)
-    val container = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        setBackgroundResource(R.drawable.bg_card)
-        clipToOutline = true
+    if (title.isNotBlank()) heading(title)
+    items.forEach { action -> add(actionTile(context, action).root, gap = 8) }
+}
+
+internal fun WorkspaceContent.actionGrid(context: Context, title: String, vararg items: StaffAction) {
+    if (title.isNotBlank()) heading(title)
+    val columns = context.resources.configuration.run {
+        when {
+            screenWidthDp < 320 || fontScale > 1.55f -> 1
+            screenWidthDp >= 600 && fontScale < 1.2f -> 3
+            else -> 2
+        }
     }
-    val inflater = LayoutInflater.from(context)
-    items.forEachIndexed { index, action ->
-        if (index > 0) container.addView(View(context).apply {
-            layoutParams = LinearLayout.LayoutParams(-1, context.staffDp(1))
-            setBackgroundColor(ContextCompat.getColor(context, R.color.border_card))
-        })
-        val row = ItemQlMenuBinding.inflate(inflater, container, false)
-        row.qlMenuIcon.setImageResource(action.icon)
-        row.qlMenuIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.brand))
-        row.qlMenuLabel.text = action.title
-        row.root.setOnClickListener { action.select() }
-        container.addView(row.root)
+    val cards = items.map { action ->
+        actionTile(context, action).apply {
+            if (columns > 1) {
+                root.orientation = LinearLayout.VERTICAL
+                root.gravity = Gravity.START
+                qlMenuText.layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = context.resources.getDimensionPixelSize(R.dimen.space_s)
+                }
+                qlMenuChevron.isVisible = false
+            }
+        }.root
     }
-    add(container)
+    tiles(context, columns, cards)
+}
+
+private fun actionTile(context: Context, action: StaffAction) =
+    ItemQlMenuBinding.inflate(LayoutInflater.from(context)).apply {
+        qlMenuIcon.setImageResource(action.icon)
+        qlMenuIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(context, action.tone.textColor))
+        qlMenuIconBox.tintBackground(action.tone.surfaceColor)
+        qlMenuLabel.text = action.title
+        qlMenuDescription.text = action.description
+        qlMenuDescription.isVisible = !action.description.isNullOrBlank()
+        root.clipToOutline = true
+        root.setOnClickListener { action.select() }
+    }
+
+internal fun Context.selectableForeground(): Drawable? {
+    val attr = TypedValue()
+    return if (theme.resolveAttribute(android.R.attr.selectableItemBackground, attr, true)) {
+        ContextCompat.getDrawable(this, attr.resourceId)
+    } else null
 }
 
 internal fun WorkspaceContent.filters(
     context: Context, labels: List<String>, current: Int, select: (Int) -> Unit
 ) {
     val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+    val target = context.resources.getDimensionPixelSize(R.dimen.choice_touch_target)
+    val gap = context.resources.getDimensionPixelSize(R.dimen.space_s)
     val scroll = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         addView(row)
@@ -51,22 +86,22 @@ internal fun WorkspaceContent.filters(
         val chip = AppCompatButton(context).apply {
             text = label
             isAllCaps = false
-            isSelected = active
-            minHeight = context.staffDp(48)
-            setPadding(context.staffDp(12), 0, context.staffDp(12), 0)
-            setBackgroundResource(R.drawable.bg_filter)
-            tintBackground(if (active) R.color.brand else null)
-            setTextColor(ContextCompat.getColor(context, if (active) android.R.color.white else R.color.text_primary))
+            minHeight = target
+            minWidth = target
+            setBackgroundResource(R.drawable.bg_choice_control)
+            supportBackgroundTintList = null
+            setPaddingRelative(gap + gap / 2, gap / 2, gap + gap / 2, gap / 2)
+            setTextColor(ContextCompat.getColorStateList(context, R.color.choice_text))
+            setChipSelected(active)
             setOnClickListener { select(index) }
         }
         row.addView(chip, LinearLayout.LayoutParams(-2, -2).apply {
-            if (index > 0) marginStart = context.staffDp(8)
+            if (index > 0) marginStart = gap
         })
         if (active) scroll.post {
-            if (chip.right > scroll.width) scroll.scrollTo(chip.right - scroll.width, 0)
+                chip.requestRectangleOnScreen(android.graphics.Rect(0, 0, chip.width, chip.height), true)
         }
     }
     add(scroll)
 }
 
-private fun Context.staffDp(value: Int) = (value * resources.displayMetrics.density).roundToInt()

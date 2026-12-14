@@ -25,4 +25,22 @@
     <color name="success">#15803D</color>
     <color name="success_bg">#DCFCE7</color>
     <color name="brand_chip">#4C32C9</color>
+    <color name="qt_secondary_header">#281B64</color>
+    <color name="status_success_surface">@color/success_bg</color>
+    <color name="status_success_text">#166534</color>
+    <color name="status_active_surface">@color/brand_tint</color>
+    <color name="status_active_text">@color/brand_chip</color>
+    <color name="status_warning_surface">@color/warning_bg</color>
+    <color name="status_warning_text">#92400E</color>
+    <color name="status_danger_surface">@color/danger_bg</color>
+    <color name="status_danger_text">#B91C1C</color>
+    <color name="status_muted_surface">#EDF0F5</color>
+    <color name="status_muted_text">#535F72</color>
+    <color name="choice_unavailable_surface">@color/status_muted_surface</color>
+    <color name="choice_unavailable_text">#687487</color>
+    <color name="choice_ripple_on_light">#295B3DEB</color>
+    <color name="choice_ripple_on_brand">#42FFFFFF</color>
+    <color name="chart_gross">@color/brand</color>
+    <color name="chart_net">#177B6A</color>
+    <color name="chart_grid">@color/border_card</color>
 </resources>

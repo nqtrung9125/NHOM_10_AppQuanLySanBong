@@ -14,7 +14,8 @@
         android:layout_marginTop="-45dp"
         android:layout_marginEnd="-40dp"
         android:src="@drawable/ic_guest_deco_large"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:contentDescription="@null" />
 
     <ImageView
         android:id="@+id/appbarDecorSmall"
@@ -24,7 +25,8 @@
         android:layout_marginEnd="79dp"
         android:layout_marginTop="34dp"
         android:src="@drawable/ic_guest_deco_small"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
