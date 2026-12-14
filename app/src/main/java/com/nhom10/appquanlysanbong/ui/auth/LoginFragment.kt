@@ -1,61 +1,68 @@
 package com.nhom10.appquanlysanbong.ui.auth
 
 import android.os.Bundle
+import android.text.method.PasswordTransformationMethod
 import android.view.View
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.DemoData
-import com.nhom10.appquanlysanbong.data.session.DemoAccounts
-import com.nhom10.appquanlysanbong.data.session.DemoAccountRepository
+import com.nhom10.appquanlysanbong.data.remote.AuthRepository
+import com.nhom10.appquanlysanbong.data.remote.LoginData
+import com.nhom10.appquanlysanbong.data.remote.LoginRequest
+import com.nhom10.appquanlysanbong.data.session.SessionStore
 import com.nhom10.appquanlysanbong.databinding.FragmentLoginBinding
 
-/** KH-01 Đăng nhập (demo: bỏ trống cả hai ô sẽ dùng tài khoản mẫu). */
 class LoginFragment : Fragment(R.layout.fragment_login) {
-
-    private var _binding: FragmentLoginBinding? = null
-    private val binding get() = _binding!!
+    private val localNetworkPermission = localAuthPermission(R.id.btnLogin)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentLoginBinding.bind(view)
-        arguments?.getString("phone")?.let {
-            binding.edtPhone.setText(it)
-            if (DemoAccountRepository(requireContext()).accepts(it, DemoAccounts.PASSWORD)) {
-                binding.edtPassword.setText(DemoAccounts.PASSWORD)
+        val screen = FragmentLoginBinding.bind(view)
+        if (savedInstanceState == null) screen.edtPhone.setText(arguments?.getString("phone"))
+        val navigator = requireActivity() as Navigator
+        screen.btnGuest.setOnClickListener { openActorHome() }
+        screen.tvRegister.setOnClickListener { navigator.navigateTo(RegisterFragment()) }
+        screen.btnShowPassword.setOnClickListener {
+            val password = screen.edtPassword
+            val show = password.transformationMethod is PasswordTransformationMethod
+            password.transformationMethod = if (show) null else PasswordTransformationMethod.getInstance()
+            password.setSelection(password.text.length)
+            screen.btnShowPassword.setText(if (show) R.string.auth_hide_password else R.string.auth_show_password)
+        }
+        screen.btnLogin.setOnClickListener {
+            val phone = normalizePhone(screen.edtPhone.text.toString())
+            val password = screen.edtPassword.text.toString()
+            screen.edtPhone.error = null
+            screen.edtPassword.error = null
+            if (!validPhone(phone)) screen.edtPhone.error = getString(R.string.auth_invalid_phone)
+            if (password.isEmpty() || password.length > 64)
+                screen.edtPassword.error = getString(R.string.auth_login_password)
+            if (screen.edtPhone.error != null || screen.edtPassword.error != null) return@setOnClickListener
+
+            submitAuth<LoginData>(screen.btnLogin, screen.authProgress, localNetworkPermission,
+                onFailure = { failure ->
+                    when (failure.code) {
+                        "INVALID_PHONE" -> screen.edtPhone.error = failure.message
+                        "INVALID_PASSWORD", "INVALID_CREDENTIALS" -> screen.edtPassword.error = failure.message
+                        else -> authMessage(failure.message)
+                    }
+                },
+                onSuccess = { result ->
+                    val data = result.data
+                    val actor = data?.user?.toActor()
+                    val token = data?.accessToken
+                    if (data != null && actor != null && !token.isNullOrBlank() &&
+                        data.tokenType == "Bearer" && data.expiresIn in 1..7200
+                    ) {
+                        screen.edtPassword.text.clear()
+                        SessionStore.establish(token, actor, data.expiresIn)
+                        openActorHome()
+                    } else {
+                        authMessage(AuthRepository.invalidResponse().message)
+                    }
+                }) {
+                AuthRepository.login(LoginRequest(phone, password))
             }
         }
-
-        binding.btnLogin.setOnClickListener { doLogin() }
-        binding.tvRegister.setOnClickListener {
-            (requireActivity() as Navigator).navigateTo(RegisterFragment())
-        }
-        binding.tvForgot.setOnClickListener { comingSoon() }
-    }
-
-    private fun doLogin() {
-        var phone = binding.edtPhone.text.toString().trim()
-        var password = binding.edtPassword.text.toString()
-
-        if (phone.isEmpty() && password.isEmpty()) {
-            phone = DemoData.PHONE
-            password = DemoData.PASSWORD
-        }
-        if (!DemoAccountRepository(requireContext()).accepts(phone, password)) {
-            Toast.makeText(requireContext(), "Kiểm tra số điện thoại và mật khẩu.", Toast.LENGTH_SHORT).show()
-            return
-        }
-        (requireActivity() as Navigator).navigateTo(OtpFragment.newInstance(phone))
-    }
-
-    private fun comingSoon() {
-        Toast.makeText(requireContext(), R.string.msg_coming_soon, Toast.LENGTH_SHORT).show()
-    }
-
-    override fun onDestroyView() {
-        _binding = null
-        super.onDestroyView()
     }
 
     companion object {

@@ -1,26 +1,78 @@
 package com.nhom10.appquanlysanbong.data.session
 
-import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.UUID
 
-/** Phiên demo lưu cục bộ. Khi tích hợp backend, vai trò phải lấy từ phiên do máy chủ cấp. */
-class SessionStore(context: Context) {
-    private val prefs = context.getSharedPreferences("actor_session", Context.MODE_PRIVATE)
-    private val identity = DemoAccountRepository(context)
+object SessionStore {
+    private class Login(val token: String, val actor: Actor, val deadline: Long)
+
+    private val guest = Actor("guest", Role.GUEST.label, Role.GUEST)
+    private val handler = Handler(Looper.getMainLooper())
+    private val needsLogin = MutableStateFlow(false)
+    private var login: Login? = null
+    private val expiry = Runnable { expireIfNeeded() }
+
+    internal val processId: String = UUID.randomUUID().toString()
+    val reauthentication = needsLogin.asStateFlow()
 
     val current: Actor
-        get() {
-            val phone = prefs.getString("phone", null) ?: return DemoAccounts.guest
-            return identity.find(phone) ?: DemoAccounts.guest
+        @Synchronized get() {
+            expireIfNeeded()
+            return login?.actor ?: guest
         }
 
-    fun signIn(phone: String): Boolean {
-        val account = identity.find(phone) ?: return false
-        prefs.edit().putString("phone", account.phone).apply()
+    internal val accessToken: String?
+        @Synchronized get() {
+            expireIfNeeded()
+            return login?.token
+        }
+
+    @Synchronized
+    internal fun establish(token: String, actor: Actor, expiresIn: Int) {
+        val delay = expiresIn * 1000L
+        login = Login(token, actor, SystemClock.elapsedRealtime() + delay)
+        needsLogin.value = false
+        handler.removeCallbacks(expiry)
+        handler.postDelayed(expiry, delay)
+    }
+
+    @Synchronized
+    internal fun refresh(token: String, actor: Actor, expectedActor: Actor? = null) {
+        val previous = login ?: return
+        if (previous.token == token && (expectedActor == null || previous.actor === expectedActor))
+            login = Login(token, actor, previous.deadline)
+    }
+
+    @Synchronized
+    internal fun invalidate(token: String) {
+        if (login?.token != token) return
+        signOut()
+        needsLogin.value = true
+    }
+
+    @Synchronized
+    fun signOut() {
+        login = null
+        needsLogin.value = false
+        handler.removeCallbacks(expiry)
+    }
+
+    @Synchronized
+    internal fun signOutIfCurrent(token: String): Boolean {
+        if (login?.token != token) return false
+        signOut()
         return true
     }
 
-    fun registerAndSignIn(phone: String, name: String, proof: String): Boolean =
-        identity.register(phone, name, proof) && signIn(phone)
+    @Synchronized
+    internal fun expireIfNeeded() {
+        val active = login ?: return
+        if (SystemClock.elapsedRealtime() >= active.deadline) invalidate(active.token)
+    }
 
-    fun signOut() = prefs.edit().clear().apply()
+    internal fun consumeReauthentication(): Boolean = needsLogin.compareAndSet(expect = true, update = false)
 }
