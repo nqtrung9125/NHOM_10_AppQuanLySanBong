@@ -14,7 +14,7 @@
         <!-- Hero -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="300dp"
+            android:layout_height="276dp"
             android:background="@drawable/bg_hero_gradient"
             android:clipChildren="true"
             android:clipToOutline="true">
@@ -24,7 +24,8 @@
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
                 android:scaleType="fitXY"
-                android:src="@drawable/ic_kh_login_court" />
+                android:src="@drawable/ic_kh_login_court"
+                android:contentDescription="@null" />
 
             <ImageView
                 android:layout_width="160dp"
@@ -32,7 +33,8 @@
                 android:layout_gravity="end|top"
                 android:layout_marginTop="-60dp"
                 android:layout_marginEnd="-30dp"
-                android:src="@drawable/ic_kh_login_deco_large" android:importantForAccessibility="no" />
+                android:src="@drawable/ic_kh_login_deco_large" android:importantForAccessibility="no"
+                android:contentDescription="@null" />
 
             <ImageView
                 android:layout_width="90dp"
@@ -40,7 +42,8 @@
                 android:layout_gravity="start|bottom"
                 android:layout_marginStart="-30dp"
                 android:layout_marginBottom="10dp"
-                android:src="@drawable/ic_kh_login_deco_small" android:importantForAccessibility="no" />
+                android:src="@drawable/ic_kh_login_deco_small" android:importantForAccessibility="no"
+                android:contentDescription="@null" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -66,6 +69,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:includeFontPadding="false"
                     android:text="@string/brand_name"
                     android:textColor="@android:color/white"
                     android:textSize="30sp"
@@ -75,6 +79,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    android:includeFontPadding="false"
                     android:text="@string/slogan_short"
                     android:textColor="@color/lime"
                     android:textSize="14sp" />
@@ -130,19 +135,22 @@
                 android:id="@+id/edtPassword"
                 style="@style/Input"
                 android:layout_marginTop="6dp"
-                android:autofillHints="password"
+                android:importantForAutofill="no"
+                android:saveEnabled="false"
                 android:hint="@string/hint_password"
                 android:inputType="textPassword" />
 
             <TextView
-                android:id="@+id/tvForgot"
+                android:id="@+id/btnShowPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_l"
+                android:minHeight="48dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:fontFamily="sans-serif-medium"
-                android:gravity="end"
+                android:gravity="end|center_vertical"
                 android:padding="4dp"
-                android:text="@string/forgot_password"
+                android:text="@string/auth_show_password"
                 android:textColor="@color/brand"
                 android:textSize="@dimen/text_label" />
 
@@ -151,6 +159,16 @@
                 style="@style/ButtonPrimary"
                 android:layout_marginTop="@dimen/space_l"
                 android:text="@string/login_title" />
+
+            <ProgressBar
+                android:id="@+id/authProgress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/auth_loading"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -170,11 +188,23 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
                     android:text="@string/register"
                     android:textColor="@color/brand"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnGuest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:background="?attr/selectableItemBackground"
+                android:text="@string/auth_continue_guest"
+                android:textAllCaps="false"
+                android:textColor="@color/brand" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

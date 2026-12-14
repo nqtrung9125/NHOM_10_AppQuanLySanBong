@@ -25,17 +25,17 @@
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactCard">
-                <TextView style="@style/KhCardTitle" android:text="Minh Anh × Hoàng Nam" />
-                <TextView style="@style/KhCardStatus" android:text="Bóng đá 5 người · Sân D1" />
-                <TextView style="@style/KhCardMeta" android:text="20/11/2026 · 18:00 – 19:00" />
-                <TextView style="@style/KhCardDetail" android:text="Mã đặt sân DS2026112000043" />
+                <TextView android:id="@+id/tv_conf_teams" style="@style/KhCardTitle" android:text="—" />
+                <TextView android:id="@+id/tv_conf_court" style="@style/KhCardStatus" android:text="—" />
+                <TextView android:id="@+id/tv_conf_time" style="@style/KhCardMeta" android:text="—" />
+                <TextView android:id="@+id/tv_conf_code" style="@style/KhCardDetail" android:text="—" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactCard">
-                <TextView style="@style/KhCardTitle" android:text="Phần đội bạn: 250.000đ" />
-                <TextView style="@style/KhCardStatus" android:text="Đã thanh toán cọc: 75.000đ" />
-                <TextView style="@style/KhCardMeta" android:text="Đội bạn còn trả tại sân: 175.000đ" />
-                <TextView style="@style/KhCardDetail" android:text="Tổng cọc hai đội đã nhận: 150.000đ" />
+                <TextView android:id="@+id/tv_conf_share" style="@style/KhCardTitle" android:text="—" />
+                <TextView android:id="@+id/tv_conf_deposit" style="@style/KhCardStatus" android:text="—" />
+                <TextView android:id="@+id/tv_conf_remain" style="@style/KhCardMeta" android:text="—" />
+                <TextView android:id="@+id/tv_conf_total_deposit" style="@style/KhCardDetail" android:text="—" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhNoteInfo">

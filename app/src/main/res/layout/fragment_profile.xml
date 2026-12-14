@@ -16,51 +16,58 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp"
+        android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/appbar" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="20dp" android:paddingBottom="16dp" android:scrollbars="none">
+        app:layout_constraintTop_toBottomOf="@id/appbar">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Avatar + nút đổi ảnh -->
+            <!-- Avatar + Camera Icon -->
             <FrameLayout
-                android:layout_width="92dp"
-                android:layout_height="88dp"
-                android:layout_gravity="center_horizontal">
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="12dp">
 
                 <TextView
                     android:id="@+id/tv_profile_avatar"
-                    android:layout_width="80dp"
-                    android:layout_height="80dp"
-                    android:layout_gravity="top|start"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:layout_gravity="center"
                     android:background="@drawable/bg_icon_circle"
                     android:backgroundTint="@color/brand"
                     android:gravity="center"
                     android:text="T"
                     android:textColor="@android:color/white"
-                    android:textSize="30sp"
+                    android:textSize="32sp"
                     android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/btn_change_avatar"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:visibility="gone"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
                     android:layout_gravity="bottom|end"
-                    android:background="@drawable/bg_logo_circle"
-                    android:padding="7dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:backgroundTint="@color/surface"
+                    android:padding="5dp"
                     android:src="@drawable/ic_kh_profile_camera"
-                    app:tint="@color/brand" />
+                    app:tint="@color/brand"
+                    android:contentDescription="@null" />
             </FrameLayout>
 
             <!-- Họ và tên -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
                 android:text="Họ và tên"
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
@@ -68,13 +75,12 @@
             <EditText
                 android:id="@+id/et_full_name"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card"
-                android:hint="Nhập họ và tên"
-                android:inputType="textPersonName|textCapWords"
+                android:background="@drawable/bg_input"
+                android:inputType="textPersonName"
                 android:paddingHorizontal="14dp"
-                android:text="Nguyễn Quốc Trung"
+                android:singleLine="true"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -89,9 +95,9 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card"
+                android:background="@drawable/bg_input"
                 android:backgroundTint="@color/border_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -102,15 +108,15 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="0901 234 567"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
-                    android:src="@drawable/ic_kh_profile_verify"
-                    app:tint="@color/text_muted" />
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/text_muted"
+                    android:contentDescription="@null" />
             </LinearLayout>
 
             <TextView
@@ -125,7 +131,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:text="Email"
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
@@ -133,13 +139,12 @@
             <EditText
                 android:id="@+id/et_email"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card"
-                android:hint="Nhập email"
+                android:background="@drawable/bg_input"
                 android:inputType="textEmailAddress"
                 android:paddingHorizontal="14dp"
-                android:text="trung@example.com"
+                android:singleLine="true"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -147,7 +152,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:text="CCCD"
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
@@ -155,13 +160,13 @@
             <EditText
                 android:id="@+id/et_cccd"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card"
-                android:hint="Nhập số CCCD"
-                android:inputType="number"
+                android:background="@drawable/bg_input"
+                android:hint="•••• •••• 5678"
+                android:inputType="text"
                 android:paddingHorizontal="14dp"
-                android:text="•••• •••• 5678"
+                android:singleLine="true"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -169,7 +174,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:text="Địa chỉ"
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
@@ -177,13 +182,13 @@
             <EditText
                 android:id="@+id/et_address"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card"
-                android:hint="Nhập địa chỉ"
+                android:background="@drawable/bg_input"
+                android:hint="Hải Châu, Đà Nẵng"
                 android:inputType="textPostalAddress"
                 android:paddingHorizontal="14dp"
-                android:text="Hải Châu, Đà Nẵng"
+                android:singleLine="true"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp" />
 
@@ -191,7 +196,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:background="@drawable/bg_card"
                 android:backgroundTint="@color/brand_tint"
                 android:gravity="center_vertical"
@@ -212,24 +217,15 @@
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Danh tính đã xác thực"
-                        android:textColor="@color/text_muted"
-                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tv_vneid_status"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp"
-                    android:text="Đã liên kết"
-                    android:textColor="@color/brand"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_status_badge"
+                    android:textColor="@color/status_muted_text"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -238,31 +234,81 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:text="Trình độ chơi · gợi ý trận phù hợp"
-                android:textColor="@color/text_muted"
-                android:textSize="13sp" />
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <LinearLayout
-                android:id="@+id/ll_skill_levels"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal" />
+                android:orientation="horizontal">
 
-            <!-- Nút lưu thay đổi -->
-            <TextView
+                <TextView
+                    android:id="@+id/chip_level_vui_ve"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill"
+                    android:gravity="center"
+                    android:text="Vui vẻ"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/chip_level_trung_binh"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill"
+                    android:backgroundTint="@color/brand"
+                    android:gravity="center"
+                    android:text="Trung bình"
+                    android:textColor="@android:color/white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/chip_level_kha"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill"
+                    android:gravity="center"
+                    android:text="Khá"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/chip_level_manh"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill"
+                    android:gravity="center"
+                    android:text="Mạnh"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Nút Lưu thay đổi -->
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btn_save_profile"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/bg_button_primary"
-                android:gravity="center"
                 android:text="Lưu thay đổi"
+                android:textAllCaps="false"
                 android:textColor="@android:color/white"
                 android:textSize="15sp"
                 android:textStyle="bold" />
+
         </LinearLayout>
     </ScrollView>
 

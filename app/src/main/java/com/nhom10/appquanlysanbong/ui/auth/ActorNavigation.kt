@@ -12,7 +12,7 @@ import com.nhom10.appquanlysanbong.ui.reception.ReceptionHomeFragment
 
 /** Route gốc theo phiên để Back không quay lại màn của tài khoản cũ sau khi đăng xuất. */
 fun Fragment.openActorHome() {
-    val home = when (SessionStore(requireContext()).current.role) {
+    val home = when (SessionStore.current.role) {
         Role.GUEST -> GuestHomeFragment()
         Role.CUSTOMER -> CourtListFragment()
         Role.RECEPTION -> ReceptionHomeFragment()

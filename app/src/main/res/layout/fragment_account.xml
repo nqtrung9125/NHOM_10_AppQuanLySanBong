@@ -19,64 +19,95 @@
             android:orientation="vertical">
 
             <!-- Header hồ sơ -->
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_header"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="24dp"
-                android:paddingBottom="28dp">
+                android:clipToOutline="true">
 
-                <TextView
-                    android:id="@+id/tv_avatar_letter"
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:background="@drawable/bg_logo_circle"
-                    android:gravity="center"
-                    android:text="T"
-                    android:textColor="@color/brand"
-                    android:textSize="30sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    android:layout_width="110dp"
+                    android:layout_height="110dp"
+                    android:layout_gravity="end|top"
+                    android:layout_marginTop="-45dp"
+                    android:layout_marginEnd="-40dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_guest_deco_large"
+                    android:contentDescription="@null" />
 
-                <TextView
-                    android:id="@+id/tv_user_name"
-                    android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="end|bottom"
+                    android:layout_marginEnd="79dp"
+                    android:layout_marginBottom="-34dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_guest_deco_small"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Nguyễn Quốc Trung"
-                    android:textColor="@android:color/white"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/screen_padding"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="24dp">
 
-                <TextView
-                    android:id="@+id/tv_user_phone"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="0901 234 567"
-                    android:textColor="#BBF7D0"
-                    android:textSize="13sp" />
+                    <TextView
+                        android:id="@+id/tv_avatar_letter"
+                        android:layout_width="68dp"
+                        android:layout_height="68dp"
+                        android:background="@drawable/bg_kh_account_avatar"
+                        android:gravity="center"
+                        android:text="T"
+                        android:textColor="@color/brand"
+                        android:textSize="28sp"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_pill"
-                    android:backgroundTint="#33FFFFFF"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="4dp"
-                    android:text="Khách hàng"
-                    android:textColor="@android:color/white"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/tv_user_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:text="Nguyễn Quốc Trung"
+                        android:textColor="@android:color/white"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_user_phone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:includeFontPadding="false"
+                        android:text="0901 234 567"
+                        android:textColor="@color/lime"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_pill"
+                        android:backgroundTint="#33FFFFFF"
+                        android:includeFontPadding="false"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="4dp"
+                        android:text="Khách hàng"
+                        android:textColor="@android:color/white"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </FrameLayout>
 
             <!-- 3 thẻ thống kê -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="-16dp"
+                android:layout_marginHorizontal="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_l"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -162,8 +193,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginHorizontal="@dimen/screen_padding"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card"
                 android:backgroundTint="@color/brand_tint"
                 android:gravity="center_vertical"
@@ -210,17 +241,18 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="14dp"
+                android:layout_marginHorizontal="@dimen/screen_padding"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
                 android:paddingHorizontal="14dp"
-                android:paddingVertical="4dp">
+                android:paddingVertical="0dp">
 
                 <LinearLayout
                     android:id="@+id/row_personal_info"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -230,7 +262,8 @@
                         android:background="@drawable/bg_icon_circle"
                         android:padding="8dp"
                         android:src="@drawable/ic_person"
-                        app:tint="@color/brand" />
+                        app:tint="@color/brand"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -257,7 +290,8 @@
                 <LinearLayout
                     android:id="@+id/row_change_password"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -267,7 +301,8 @@
                         android:background="@drawable/bg_icon_circle"
                         android:padding="8dp"
                         android:src="@drawable/ic_lock"
-                        app:tint="@color/brand" />
+                        app:tint="@color/brand"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -294,7 +329,8 @@
                 <LinearLayout
                     android:id="@+id/row_history"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -304,7 +340,8 @@
                         android:background="@drawable/bg_icon_circle"
                         android:padding="8dp"
                         android:src="@drawable/ic_history"
-                        app:tint="@color/brand" />
+                        app:tint="@color/brand"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -331,7 +368,8 @@
                 <LinearLayout
                     android:id="@+id/row_cancel_refund"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -341,7 +379,8 @@
                         android:background="@drawable/bg_icon_circle"
                         android:padding="8dp"
                         android:src="@drawable/ic_info"
-                        app:tint="@color/brand" />
+                        app:tint="@color/brand"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -368,7 +407,8 @@
                 <LinearLayout
                     android:id="@+id/row_notifications"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -378,7 +418,8 @@
                         android:background="@drawable/bg_icon_circle"
                         android:padding="8dp"
                         android:src="@drawable/ic_info"
-                        app:tint="@color/brand" />
+                        app:tint="@color/brand"
+                        android:contentDescription="@null" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -415,9 +456,10 @@
             <LinearLayout
                 android:id="@+id/row_logout"
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="14dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/screen_padding"
+                android:layout_marginTop="12dp"
+                android:minHeight="48dp"
                 android:background="@drawable/bg_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -430,7 +472,8 @@
                     android:backgroundTint="#FEE2E2"
                     android:padding="8dp"
                     android:src="@drawable/ic_lock"
-                    app:tint="#EF4444" />
+                    app:tint="#EF4444"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="wrap_content"
