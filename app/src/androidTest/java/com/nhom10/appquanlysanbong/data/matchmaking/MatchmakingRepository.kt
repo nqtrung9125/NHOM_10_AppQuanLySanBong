@@ -4,7 +4,7 @@ import android.content.Context
 import com.nhom10.appquanlysanbong.data.Sport
 import com.nhom10.appquanlysanbong.data.local.LocalRecords
 import com.nhom10.appquanlysanbong.data.local.json
-import com.nhom10.appquanlysanbong.data.session.DemoAccounts
+import com.nhom10.appquanlysanbong.data.local.demoCustomers
 import com.nhom10.appquanlysanbong.data.session.Role
 import com.nhom10.appquanlysanbong.data.session.SessionStore
 import java.util.UUID
@@ -21,9 +21,10 @@ data class MatchRequest(
     val preference: String, val state: MatchRequestState, val proposal: String = ""
 )
 
+/** Kho cục bộ trước LT08 phục vụ các tình huống minh họa trong ActorWorkflowTest. */
 class MatchmakingRepository(context: Context) {
     private val records = LocalRecords(context)
-    private val session = SessionStore(context)
+    private val session = SessionStore
 
     fun mine() = read().filter { it.owner == session.current.id && session.current.role == Role.CUSTOMER }
 
@@ -34,7 +35,7 @@ class MatchmakingRepository(context: Context) {
 
     internal fun ensureStaffExamples() = synchronized(lock) {
         val existing = requests()
-        val (first, second) = DemoAccounts.accounts.filter { it.role == Role.CUSTOMER }
+        val (first, second) = demoCustomers
         val samples = listOf(
             MatchRequest("MAU-CAU-LONG", first.id, first.name, Sport.BADMINTON,
                 "Yêu cầu mẫu · Tìm bạn đánh đôi sau 18:00, trình độ trung bình.", MatchRequestState.WAITING),

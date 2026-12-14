@@ -12,39 +12,26 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.nhom10.appquanlysanbong.R
+import com.nhom10.appquanlysanbong.data.remote.AuthResult
+import com.nhom10.appquanlysanbong.data.remote.CustomerSocialRepository
+import com.nhom10.appquanlysanbong.data.remote.SplitBillDto
+import com.nhom10.appquanlysanbong.data.remote.SplitBillMemberDto
+import com.nhom10.appquanlysanbong.data.session.Role
+import com.nhom10.appquanlysanbong.data.session.SessionStore
 import com.nhom10.appquanlysanbong.databinding.FragmentSplitBillBinding
 import com.nhom10.appquanlysanbong.ui.common.vnd
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-/** KH-13 Chia tiền nhóm: theo dõi số tiền đã thu, nhắc người chưa trả và chia sẻ link. */
+/** KH-13 Chia tiền nhóm: dữ liệu từ SQL Server, nhắc người chưa trả và chia sẻ link. */
 class SplitBillFragment : Fragment(R.layout.fragment_split_bill) {
 
     private var _binding: FragmentSplitBillBinding? = null
     private val binding get() = _binding!!
 
-    private data class UnpaidMember(
-        val name: String,
-        val initial: String,
-        val avatarColorHex: String
-    )
-
-    private val unpaidMembers = listOf(
-        UnpaidMember("Long", "L", "#F43F5E"),
-        UnpaidMember("Phát", "P", "#6366F1"),
-        UnpaidMember("Đạt", "Đ", "#4F46E5")
-    )
-
-    private val paidInitials = listOf(
-        "T" to "#F97316",
-        "V" to "#6366F1",
-        "V" to "#4F46E5",
-        "K" to "#D97706",
-        "N" to "#374151"
-    )
-
-    private val totalCourtVnd = 500_000
-    private val perShareVnd = 50_000
-    private val totalMembers = 10
+    private var currentBill: SplitBillDto? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -55,36 +42,61 @@ class SplitBillFragment : Fragment(R.layout.fragment_split_bill) {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
 
-        renderOverview()
-        renderUnpaidList()
-        renderPaidAvatars()
-
         binding.btnShareLink.setOnClickListener {
+            val bill = currentBill
+            val shareText = if (bill != null) {
+                "Chia tiền ${bill.tieuDe} — Mỗi người ${bill.tienMoiNguoi.roundToInt().vnd()}: ${bill.linkThanhToan ?: "https://vaosan.app/pay/${bill.maChiaTien}"}"
+            } else {
+                "Chia tiền sân nhóm trên Vào Sân"
+            }
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(
-                    Intent.EXTRA_TEXT,
-                    "Chia tiền sân C1 (15/10 · 17:00 – 19:00) — Mỗi người ${perShareVnd.vnd()}: https://vaosan.app/pay/DS2026101500012"
-                )
+                putExtra(Intent.EXTRA_TEXT, shareText)
             }
             startActivity(Intent.createChooser(shareIntent, "Chia sẻ link thanh toán"))
         }
+
+        loadSplitBill()
     }
 
-    private fun renderOverview() {
-        val paidCount = totalMembers - unpaidMembers.size
-        val collectedVnd = paidCount * perShareVnd
-        val progress = (collectedVnd * 100) / totalCourtVnd
+    private fun loadSplitBill() {
+        if (SessionStore.current.role != Role.CUSTOMER) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val res = CustomerSocialRepository.getSplitBills()
+            if (_binding == null || !isAdded) return@launch
+            if (res is AuthResult.Success) {
+                val bill = res.data.orEmpty().firstOrNull() ?: return@launch
+                renderBill(bill)
+            } else if (res is AuthResult.Failure) {
+                Toast.makeText(requireContext(), res.message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
+    private fun renderBill(bill: SplitBillDto) {
+        currentBill = bill
+        val totalVnd = bill.tongTien.roundToInt().coerceAtLeast(1)
+        val collectedVnd = bill.daThu.roundToInt()
+        val perShareVnd = bill.tienMoiNguoi.roundToInt()
+        val progress = ((collectedVnd * 100L) / totalVnd).toInt().coerceIn(0, 100)
+
+        val unpaid = bill.thanhViens.filter { !it.daThanhToan }
+        val paid = bill.thanhViens.filter { it.daThanhToan }
+
+        binding.tvSplitCourt.text = bill.tieuDe
         binding.tvCollectedAmount.text = collectedVnd.vnd()
-        binding.tvTargetAmount.text = "/ ${totalCourtVnd.vnd()} đã thu"
+        binding.tvTargetAmount.text = "/ ${totalVnd.vnd()} đã thu"
         binding.pbSplitProgress.progress = progress
-        binding.tvSplitSummary.text = "$paidCount/$totalMembers người đã trả · ${perShareVnd.vnd()} mỗi người"
-        binding.tvUnpaidHeader.text = "Chưa trả (${unpaidMembers.size})"
-        binding.tvPaidHeader.text = "Đã trả ($paidCount)"
+        binding.tvSplitSummary.text =
+            "${bill.soNguoiDaTra}/${bill.tongSoNguoi} người đã trả · ${perShareVnd.vnd()} mỗi người"
+        binding.tvUnpaidHeader.text = "Chưa trả (${unpaid.size})"
+        binding.tvPaidHeader.text = "Đã trả (${paid.size})"
+
+        renderUnpaidList(bill, unpaid)
+        renderPaidAvatars(paid)
     }
 
-    private fun renderUnpaidList() {
+    private fun renderUnpaidList(bill: SplitBillDto, unpaidMembers: List<SplitBillMemberDto>) {
         binding.llUnpaidList.removeAllViews()
         val ctx = requireContext()
         val brand = ContextCompat.getColor(ctx, R.color.brand)
@@ -96,14 +108,15 @@ class SplitBillFragment : Fragment(R.layout.fragment_split_bill) {
                 setPadding(0, dp(10), 0, dp(10))
             }
 
+            val avatarColor = runCatching { Color.parseColor(member.mauAvatar) }.getOrDefault(brand)
             val avatar = TextView(ctx).apply {
-                text = member.initial
+                text = member.chuCaiDau
                 textSize = 14f
                 gravity = Gravity.CENTER
                 setTextColor(Color.WHITE)
                 typeface = Typeface.DEFAULT_BOLD
                 background = ContextCompat.getDrawable(ctx, R.drawable.bg_icon_circle)
-                backgroundTintList = ColorStateList.valueOf(Color.parseColor(member.avatarColorHex))
+                backgroundTintList = ColorStateList.valueOf(avatarColor)
                 layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
             }
             row.addView(avatar)
@@ -114,13 +127,13 @@ class SplitBillFragment : Fragment(R.layout.fragment_split_bill) {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             infoBox.addView(TextView(ctx).apply {
-                text = member.name
+                text = member.tenHienThi
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
             })
             infoBox.addView(TextView(ctx).apply {
-                text = "Chưa thanh toán"
+                text = if (member.lanNhacCuoi != null) "Đã gửi nhắc gần đây" else "Chưa thanh toán"
                 textSize = 12f
                 setTextColor(ContextCompat.getColor(ctx, R.color.warning_text))
             })
@@ -134,7 +147,18 @@ class SplitBillFragment : Fragment(R.layout.fragment_split_bill) {
                 setPadding(dp(18), dp(8), dp(18), dp(8))
                 background = ContextCompat.getDrawable(ctx, R.drawable.bg_outline)
                 setOnClickListener {
-                    Toast.makeText(ctx, "Đã gửi lời nhắc tới ${member.name}", Toast.LENGTH_SHORT).show()
+                    isEnabled = false
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val res = CustomerSocialRepository.remindMember(bill.maChiaTien, member.maChiTiet)
+                        if (_binding == null || !isAdded) return@launch
+                        isEnabled = true
+                        if (res is AuthResult.Success && res.data != null) {
+                            Toast.makeText(ctx, "Đã gửi lời nhắc tới ${member.tenHienThi}", Toast.LENGTH_SHORT).show()
+                            renderBill(res.data)
+                        } else if (res is AuthResult.Failure) {
+                            Toast.makeText(ctx, res.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
             }
             row.addView(remindBtn)
@@ -150,24 +174,29 @@ class SplitBillFragment : Fragment(R.layout.fragment_split_bill) {
         }
     }
 
-    private fun renderPaidAvatars() {
+    private fun renderPaidAvatars(paidMembers: List<SplitBillMemberDto>) {
         binding.llPaidAvatars.removeAllViews()
         val ctx = requireContext()
-        paidInitials.forEachIndexed { index, (letter, colorHex) ->
+        val shown = paidMembers.take(5)
+        shown.forEachIndexed { index, member ->
+            val avatarColor = runCatching { Color.parseColor(member.mauAvatar) }.getOrDefault(Color.DKGRAY)
             val bubble = TextView(ctx).apply {
-                text = letter
+                text = member.chuCaiDau
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(Color.WHITE)
                 typeface = Typeface.DEFAULT_BOLD
                 background = ContextCompat.getDrawable(ctx, R.drawable.bg_icon_circle)
-                backgroundTintList = ColorStateList.valueOf(Color.parseColor(colorHex))
+                backgroundTintList = ColorStateList.valueOf(avatarColor)
                 layoutParams = LinearLayout.LayoutParams(dp(30), dp(30)).apply {
                     if (index > 0) marginStart = -dp(6)
                 }
             }
             binding.llPaidAvatars.addView(bubble)
         }
+        val names = shown.joinToString(", ") { it.tenHienThi }
+        val extra = paidMembers.size - shown.size
+        binding.tvPaidNames.text = if (extra > 0) "$names, +$extra" else names
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

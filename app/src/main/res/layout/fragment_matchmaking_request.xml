@@ -19,30 +19,44 @@
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
-            <LinearLayout style="@style/KhCompactFilters">
-                <TextView android:id="@+id/tab_football" style="@style/KhCompactFilter" android:text="Bóng đá" android:backgroundTint="@color/brand" android:textColor="@color/surface" />
-                <TextView android:id="@+id/tab_badminton" style="@style/KhCompactFilter" android:text="Cầu lông" android:layout_marginStart="8dp" />
-                <TextView android:id="@+id/tab_pickleball" style="@style/KhCompactFilter" android:text="Pickleball" android:layout_marginStart="8dp" />
-            </LinearLayout>
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/sportFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <EditText
+                android:id="@+id/reqPlayers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Số người trong đội"
+                android:inputType="number"
+                android:maxLength="3" />
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactField">
                 <TextView style="@style/KhCompactFieldLabel" android:text="Hình thức / Quy mô" />
-                <TextView style="@style/KhCompactFieldValue" android:text="Tìm đội đối · Bóng đá 5 người" />
+                <TextView android:id="@+id/tv_req_shape" style="@style/KhCompactFieldValue" android:text="Chọn môn thể thao" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactField">
                 <TextView style="@style/KhCompactFieldLabel" android:text="Thời gian mong muốn" />
-                <TextView style="@style/KhCompactFieldValue" android:text="20/11/2026 · 18:00 – 19:00" />
+                <TextView android:id="@+id/tv_req_time" style="@style/KhCompactFieldValue" android:text="Ngày mai · 18:00 – 19:00" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactField">
                 <TextView style="@style/KhCompactFieldLabel" android:text="Trình độ / Đội của bạn" />
-                <TextView style="@style/KhCompactFieldValue" android:text="Trung bình · Đội Minh Anh · Đủ 5 người" />
+                <TextView android:id="@+id/tv_req_level" style="@style/KhCompactFieldValue" android:text="Trung bình" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactField">
                 <TextView style="@style/KhCompactFieldLabel" android:text="Ngân sách mỗi đội" />
-                <TextView style="@style/KhCompactFieldValue" android:text="Tối đa 250.000đ · Chia đều tiền sân" />
+                <TextView android:id="@+id/tv_req_budget" style="@style/KhCompactFieldValue" android:text="Chia đều tiền sân khi chốt" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhNoteInfo">

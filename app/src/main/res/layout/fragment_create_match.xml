@@ -40,7 +40,7 @@
                     android:id="@+id/tv_match_court"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Sân A1 · Cầu lông"
+                    android:text="Chọn sân hoặc dùng phiếu đặt"
                     android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />

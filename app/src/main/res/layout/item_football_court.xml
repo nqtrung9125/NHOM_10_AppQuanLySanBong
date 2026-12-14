@@ -4,26 +4,45 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     android:background="@drawable/bg_kh_compact_card"
-    android:orientation="vertical"
+    android:clickable="true"
+    android:clipToOutline="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
     android:padding="16dp">
 
-    <TextView
-        android:id="@+id/tv_court_name"
-        style="@style/KhCardTitle"
-        android:text="Sân D1 · Bóng đá 5 người" />
+    <ImageView
+        android:id="@+id/ivCourtArt"
+        style="@style/SportArtwork"
+        android:layout_width="84dp"
+        android:layout_height="80dp"
+        android:src="@drawable/art_sport_football" />
 
-    <TextView
-        android:id="@+id/tv_court_status"
-        style="@style/KhCardStatus"
-        android:text="Còn trống · Có đèn" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tv_court_sub"
-        style="@style/KhCardMeta"
-        android:text="20/11/2026 · 18:00 – 19:00" />
+        <TextView
+            android:id="@+id/tv_court_name"
+            style="@style/KhCardTitle" />
 
-    <TextView
-        android:id="@+id/tv_court_price"
-        style="@style/KhCardDetail"
-        android:text="500.000đ/giờ · Cỏ nhân tạo" />
+        <TextView
+            android:id="@+id/tv_court_sub"
+            style="@style/KhCardMeta" />
+
+        <TextView
+            android:id="@+id/tv_court_price"
+            style="@style/KhCardDetail"
+            android:textColor="@color/brand"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_court_status"
+            style="@style/KhCardStatus"
+            android:layout_width="wrap_content" />
+    </LinearLayout>
 </LinearLayout>

@@ -20,15 +20,15 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
             <LinearLayout style="@style/KhNoteWarning">
-                <TextView style="@style/KhNoteWarningTitle" android:text="Đã nhận cọc đội bạn: 75.000đ" />
-                <TextView style="@style/KhNoteWarningBody" android:text="Trận chưa được xác nhận. Đang chờ cọc đội Hoàng Nam." />
+                <TextView android:id="@+id/tv_wait_banner_title" style="@style/KhNoteWarningTitle" android:text="Đã ghi nhận phản hồi đồng ý" />
+                <TextView android:id="@+id/tv_wait_banner_body" style="@style/KhNoteWarningBody" android:text="Đang chờ đối phương xác nhận." />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactCard">
-                <TextView style="@style/KhCardTitle" android:text="CK202611200003 · Sân D1" />
-                <TextView style="@style/KhCardStatus" android:text="Đội Minh Anh: Đã cọc 75.000đ" />
-                <TextView style="@style/KhCardMeta" android:text="Đội Hoàng Nam: Chưa thanh toán" />
-                <TextView style="@style/KhCardDetail" android:text="Hết hạn 10:15 · Còn 07:32" />
+                <TextView android:id="@+id/tv_wait_title" style="@style/KhCardTitle" android:text="—" />
+                <TextView android:id="@+id/tv_wait_my_status" style="@style/KhCardStatus" android:text="—" />
+                <TextView android:id="@+id/tv_wait_partner_status" style="@style/KhCardMeta" android:text="—" />
+                <TextView android:id="@+id/tv_wait_deadline" style="@style/KhCardDetail" android:text="—" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhNoteInfo">
