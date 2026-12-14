@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+
+    <path android:fillColor="@color/sport_art_background"
+        android:pathData="M0,0H320V160H0Z" />
+    <path android:fillColor="@color/sport_art_arch"
+        android:pathData="M0,120C65,24 129,-4 211,-5H320V68C247,25 180,32 132,70C95,99 84,139 74,160H0Z" />
+    <path android:strokeColor="@color/sport_art_halo" android:strokeWidth="1"
+        android:pathData="M-6,118C81,22 153,7 224,20C264,26 294,35 324,48 M-8,133C69,44 148,18 204,28C253,33 288,43 321,59" />
+    <path android:fillColor="@color/sport_art_deep"
+        android:pathData="M79,50H241L291,127L278,143H42L29,127Z" />
+    <path android:fillColor="@color/sport_art_volleyball"
+        android:pathData="M79,47H241L291,127H29Z" />
+    <path android:fillColor="@color/sport_art_volleyball_attack"
+        android:pathData="M79,70H241L258,98H62Z" />
+    <path android:strokeColor="@color/sport_art_lines" android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M88,55H232L270,117H50Z M78,70H242 M62,98H258 M69,84H251" />
+    <path android:fillColor="@color/sport_art_deep" android:fillAlpha="0.50"
+        android:pathData="M64,62H256V84H64Z" />
+    <path android:strokeColor="@color/sport_art_lines" android:strokeWidth="1" android:strokeAlpha="0.58"
+        android:pathData="M76,63V83 M91,63V83 M106,63V83 M121,63V83 M136,63V83 M151,63V83 M166,63V83 M181,63V83 M196,63V83 M211,63V83 M226,63V83 M241,63V83 M64,70H256 M64,77H256 M64,83H256" />
+    <path android:strokeColor="@color/sport_art_gold" android:strokeWidth="2.5" android:strokeLineCap="round"
+        android:pathData="M63,90V59 M257,90V59 M65,62H255" />
+    <path android:fillColor="@color/sport_art_deep" android:fillAlpha="0.34"
+        android:pathData="M211,113A25,6 0,1 0 261,113A25,6 0,1 0 211,113Z" />
+    <path android:fillColor="@color/sport_art_lines" android:strokeColor="@color/sport_art_deep" android:strokeWidth="1.5"
+        android:pathData="M211,91A24,24 0,1 0 259,91A24,24 0,1 0 211,91Z" />
+    <path android:fillColor="@color/sport_art_gold"
+        android:pathData="M214,83Q225,75 236,90Q227,101 230,114Q216,111 212,97Q211,89 214,83Z" />
+    <path android:fillColor="@color/sport_art_lilac"
+        android:pathData="M236,90Q245,98 257,94Q255,110 240,114L230,114Q227,100 236,90Z" />
+    <path android:strokeColor="@color/sport_art_arch" android:strokeWidth="1.5" android:strokeLineCap="round"
+        android:pathData="M214,83Q225,75 236,90Q244,82 243,69 M236,90Q246,98 257,94 M236,90Q226,101 230,114 M229,84Q237,76 232,69 M242,94Q250,86 251,74 M232,100Q244,107 255,101 M220,84Q210,91 215,104 M235,106Q241,111 249,109" />
+    <path android:fillColor="@color/sport_art_mint"
+        android:pathData="M56,43H69V45H56Z M251,44H265V46H251Z M91,138H112V140H91Z M210,138H229V140H210Z" />
+</vector>

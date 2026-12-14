@@ -52,47 +52,18 @@
                     android:textSize="@dimen/text_label" />
             </LinearLayout>
 
-            <LinearLayout
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:scrollbars="none">
 
-                <TextView
-                    android:id="@+id/chipAll"
-                    style="@style/FilterChip"
-                    android:text="@string/filter_all" />
-
-                <TextView
-                    android:id="@+id/chipFootball"
-                    style="@style/FilterChip"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/filter_football" />
-
-                <TextView
-                    android:id="@+id/chipBadminton"
-                    style="@style/FilterChip"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/filter_badminton" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_s"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/chipPickleball"
-                    style="@style/FilterChip"
-                    android:text="@string/filter_pickleball" />
-
-                <TextView
-                    android:id="@+id/chipVolleyball"
-                    style="@style/FilterChip"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/filter_volleyball" />
-            </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/sportFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
             <LinearLayout
                 android:id="@+id/cardFootball"
@@ -101,55 +72,59 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_guest_info"
                 android:clickable="true"
+                android:clipToOutline="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                android:orientation="vertical"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="@dimen/space_l">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:includeFontPadding="false"
-                    android:minHeight="22sp"
-                    android:text="@string/guest_football_title"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_button"
-                    android:textStyle="bold" />
+                <ImageView
+                    style="@style/SportArtwork"
+                    android:layout_width="92dp"
+                    android:layout_height="96dp"
+                    android:src="@drawable/art_sport_football" />
 
-                <TextView
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:gravity="center_vertical"
-                    android:includeFontPadding="false"
-                    android:minHeight="17sp"
-                    android:text="@string/guest_football_schedule"
-                    android:textColor="@color/brand"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:gravity="center_vertical"
-                    android:includeFontPadding="false"
-                    android:minHeight="18sp"
-                    android:text="@string/guest_login_to_book"
-                    android:textColor="@color/text_muted"
-                    android:textSize="@dimen/text_label" />
+                    <TextView
+                        android:id="@+id/tvFootballSport"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_button"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:gravity="center_vertical"
-                    android:includeFontPadding="false"
-                    android:minHeight="20sp"
-                    android:text="@string/guest_football_detail"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/guest_football_schedule"
+                        android:textColor="@color/brand"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/guest_login_to_book"
+                        android:textColor="@color/text_muted"
+                        android:textSize="@dimen/text_label" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/guest_football_detail"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_body" />
+                </LinearLayout>
             </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatEditText

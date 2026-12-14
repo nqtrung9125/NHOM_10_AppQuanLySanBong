@@ -28,7 +28,7 @@ abstract class WorkspaceFragment : Fragment(R.layout.fragment_workspace) {
     protected var selectedTab: Int = 0
         private set
     protected val navigator get() = requireActivity() as Navigator
-    protected val session get() = SessionStore(requireContext())
+    protected val session get() = SessionStore
     private var binding: FragmentWorkspaceBinding? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,7 +41,11 @@ abstract class WorkspaceFragment : Fragment(R.layout.fragment_workspace) {
             item.staffTabIcon.setImageResource(tab.icon)
             item.staffTabLabel.text = tab.label
             item.root.contentDescription = tab.label
-            item.root.setOnClickListener { openTab(index) }
+            if (index > 0) {
+                (item.root.layoutParams as android.widget.LinearLayout.LayoutParams).marginStart =
+                    (4 * resources.displayMetrics.density).toInt()
+            }
+            item.root.setOnClickListener { onTabClick(index) }
             screen.workspaceTabs.addView(item.root)
         }
         binding?.appbar?.apply {
@@ -64,21 +68,31 @@ abstract class WorkspaceFragment : Fragment(R.layout.fragment_workspace) {
         for (index in 0 until screen.workspaceTabs.childCount) {
             val item = ItemStaffTabBinding.bind(screen.workspaceTabs.getChildAt(index))
             val active = index == selectedTab
-            val textColor = ContextCompat.getColor(requireContext(), if (active) R.color.brand else R.color.text_muted)
+            val textColor = ContextCompat.getColor(requireContext(), if (active) R.color.surface else R.color.text_primary)
             item.root.isSelected = active
             item.staffTabIcon.imageTintList = ColorStateList.valueOf(textColor)
             item.staffTabLabel.setTextColor(textColor)
+            item.staffTabLabel.setChipSelected(active)
         }
         screen.workspaceContent.removeAllViews()
         WorkspaceContent(screen.workspaceContent).content()
     }
 
+    protected open fun onTabClick(index: Int) = openTab(index)
+
     protected fun openTab(index: Int) {
         if (index == selectedTab || index !in tabs.indices) return
         selectedTab = index
         render()
+        scrollToTop()
+        onTabChanged()
+    }
+
+    protected fun scrollToTop() {
         binding?.workspaceScroll?.scrollTo(0, 0)
     }
+
+    protected open fun onTabChanged() = Unit
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -107,7 +121,7 @@ abstract class WorkspaceFragment : Fragment(R.layout.fragment_workspace) {
         val profile = ViewStaffProfileBinding.inflate(layoutInflater)
         profile.staffInitial.text = actor.name.substringAfterLast(' ').take(1).uppercase()
         profile.staffName.text = actor.name
-        profile.staffPhone.text = actor.phone
+        profile.staffPhone.text = actor.phone.ifBlank { getString(R.string.auth_phone_missing) }
         profile.staffRole.text = actor.role.label
         add(profile.root, gap = 16)
         secondary()

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sport_art_background">@color/brand_dark</color>
+    <color name="sport_art_arch">@color/brand_mid</color>
+    <color name="sport_art_halo">#674DBD</color>
+    <color name="sport_art_deep">#201644</color>
+    <color name="sport_art_lines">#F0F9FD</color>
+    <color name="sport_art_mint">#ADF0D4</color>
+    <color name="sport_art_lilac">#C2ACFF</color>
+    <color name="sport_art_gold">#FAD581</color>
+    <color name="sport_art_football">#197960</color>
+    <color name="sport_art_football_stripe">#208B6B</color>
+    <color name="sport_art_badminton">#6D4BC4</color>
+    <color name="sport_art_badminton_service">#8059DB</color>
+    <color name="sport_art_pickleball">#0F617D</color>
+    <color name="sport_art_pickleball_kitchen">#147C90</color>
+    <color name="sport_art_volleyball">#A9576F</color>
+    <color name="sport_art_volleyball_attack">#C76F81</color>
+</resources>

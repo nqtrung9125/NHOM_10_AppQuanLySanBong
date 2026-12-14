@@ -40,13 +40,4 @@
             android:layout_width="0dp"
             android:layout_weight="1" />
     </LinearLayout>
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnDemoAccounts"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:background="?attr/selectableItemBackground"
-        android:text="@string/guest_demo_accounts"
-        android:textAllCaps="false"
-        android:textColor="@color/brand" />
 </LinearLayout>

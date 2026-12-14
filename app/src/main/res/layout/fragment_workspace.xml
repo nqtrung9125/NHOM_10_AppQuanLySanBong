@@ -14,16 +14,18 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:fillViewport="true">
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbarStyle="insideOverlay">
 
         <LinearLayout
             android:id="@+id/workspaceContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingTop="16dp"
-            android:paddingEnd="24dp"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="@dimen/space_l"
+            android:paddingEnd="@dimen/screen_padding"
             android:paddingBottom="24dp" />
     </ScrollView>
 
@@ -39,5 +41,6 @@
         android:paddingTop="6dp"
         android:paddingEnd="8dp"
         android:paddingBottom="6dp"
+        android:baselineAligned="false"
         android:visibility="gone" />
 </LinearLayout>
