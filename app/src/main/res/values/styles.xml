@@ -85,7 +85,10 @@
     <style name="PillChip" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:background">@drawable/bg_pill</item>
+        <item name="android:background">@drawable/bg_choice_control</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/choice_touch_target</item>
+        <item name="android:minWidth">@dimen/choice_touch_target</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:fontFamily">sans-serif-medium</item>
@@ -93,7 +96,7 @@
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:paddingBottom">8dp</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/choice_text</item>
         <item name="android:textSize">12sp</item>
     </style>
 </resources>

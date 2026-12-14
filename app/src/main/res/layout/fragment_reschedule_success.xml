@@ -23,7 +23,7 @@
             android:orientation="vertical">
 
             <!-- Checkmark Circle -->
-            <ImageView android:layout_marginTop="16dp" android:background="@drawable/bg_logo_circle" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_kh_reschedule_check" />
+            <ImageView android:layout_marginTop="16dp" android:background="@drawable/bg_logo_circle" android:layout_width="64dp" android:layout_height="64dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_kh_reschedule_check" android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -38,7 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Chúng tôi đã gửi thông báo và mã QR mới cho bạn."
+                android:text="Lịch mới đã được cập nhật trong phiếu đặt sân."
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
 
@@ -67,10 +67,11 @@
                         android:textSize="11sp" />
 
                     <TextView
+                        android:id="@+id/tv_old_schedule"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sân A1 · 15/10 · 17:00 – 19:00"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -86,18 +87,20 @@
                     android:padding="12dp">
 
                     <TextView
+                        android:id="@+id/tv_new_header"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lịch mới · TS281001"
+                        android:text="Lịch mới"
                         android:textColor="@color/brand"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tv_new_schedule"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Sân A1 · 15/10 · 19:30 – 21:30"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -119,11 +122,12 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Phí dời lịch"
+                        android:text="Chênh lệch tiền sân"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tv_reschedule_fee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0đ"
@@ -147,9 +151,10 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tv_reschedule_deposit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Giữ nguyên 135.000đ"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -170,9 +175,10 @@
                         android:textSize="13sp" />
 
                     <TextView
+                        android:id="@+id/tv_reschedule_weather"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Mưa 20% · 26°C"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp"
                         android:textStyle="bold" />

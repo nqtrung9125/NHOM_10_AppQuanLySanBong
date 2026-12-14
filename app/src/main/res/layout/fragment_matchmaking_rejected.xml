@@ -25,10 +25,10 @@
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactCard">
-                <TextView style="@style/KhCardTitle" android:text="CK202611200003 · Đội Minh Anh" />
-                <TextView style="@style/KhCardStatus" android:text="Tiếp tục tìm đội đối" />
-                <TextView style="@style/KhCardMeta" android:text="20/11 · 18:00 – 19:00 · Trung bình" />
-                <TextView style="@style/KhCardDetail" android:text="Ngân sách 250.000đ/đội" />
+                <TextView android:id="@+id/tv_rej_title" style="@style/KhCardTitle" android:text="—" />
+                <TextView android:id="@+id/tv_rej_status" style="@style/KhCardStatus" android:text="Tiếp tục tìm đội đối" />
+                <TextView android:id="@+id/tv_rej_meta" style="@style/KhCardMeta" android:text="—" />
+                <TextView android:id="@+id/tv_rej_detail" style="@style/KhCardDetail" android:text="—" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhNoteInfo">

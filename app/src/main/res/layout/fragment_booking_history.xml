@@ -13,7 +13,8 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -24,36 +25,51 @@
             android:paddingEnd="@dimen/screen_padding"
             android:paddingBottom="12dp">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnIssuedInvoices"
+                style="@style/ButtonPrimary"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginBottom="@dimen/space_l"
+                android:minHeight="@dimen/button_height"
+                android:text="@string/history_issued_invoices" />
 
-                <TextView
-                    android:id="@+id/chipHAll"
-                    style="@style/PillChip"
-                    android:text="@string/filter_all" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
 
-                <TextView
-                    android:id="@+id/chipHPending"
-                    style="@style/PillChip"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/hfilter_pending" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/chipHPaid"
-                    style="@style/PillChip"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/hfilter_paid" />
+                    <TextView
+                        android:id="@+id/chipHAll"
+                        style="@style/PillChip"
+                        android:text="@string/filter_all" />
 
-                <TextView
-                    android:id="@+id/chipHCancelled"
-                    style="@style/PillChip"
-                    android:layout_marginStart="@dimen/space_s"
-                    android:text="@string/hfilter_cancelled" />
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/chipHPending"
+                        style="@style/PillChip"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:text="@string/hfilter_pending" />
 
-            <!-- Thẻ booking (thêm bằng code từ DemoData) -->
+                    <TextView
+                        android:id="@+id/chipHPaid"
+                        style="@style/PillChip"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:text="@string/hfilter_paid" />
+
+                    <TextView
+                        android:id="@+id/chipHCancelled"
+                        style="@style/PillChip"
+                        android:layout_marginStart="@dimen/space_s"
+                        android:text="@string/hfilter_cancelled" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Thẻ phiếu đặt từ API -->
             <LinearLayout
                 android:id="@+id/llBookings"
                 android:layout_width="match_parent"

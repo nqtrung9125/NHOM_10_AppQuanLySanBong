@@ -14,7 +14,11 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="14dp" android:paddingBottom="12dp" android:scrollbars="none">
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,26 +30,41 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_kh_rain_alert"
-                android:gravity="center_vertical" android:padding="14dp">
-                <ImageView android:layout_width="34dp" android:layout_height="34dp"
-                    android:layout_marginEnd="10dp" android:importantForAccessibility="no"
-                    android:scaleType="center" android:src="@drawable/ic_kh_reschedule_rain" />
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:orientation="vertical">
-                    <TextView
-                    android:layout_width="wrap_content"
+                android:gravity="center_vertical"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="10dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_kh_reschedule_rain"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Cảnh báo mưa lớn 17:00 – 19:00"
-                    android:textColor="#DC2626"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
                     <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Xác suất 80% · gió giật 8 m/s · mặt sân dễ trơn trượt"
-                    android:textColor="#991B1B"
-                    android:textSize="12sp" />
+                        android:id="@+id/tv_rain_alert_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Cảnh báo mưa lớn 17:00 – 19:00"
+                        android:textColor="#DC2626"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_rain_alert_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Xác suất 80% · gió giật 8 m/s · mặt sân dễ trơn trượt"
+                        android:textColor="#991B1B"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -66,6 +85,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tv_current_booking_header"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Lịch hiện tại · TS281001"
@@ -73,6 +93,7 @@
                         android:textSize="12sp" />
 
                     <TextView
+                        android:id="@+id/tv_current_booking_info"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -83,6 +104,7 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/tv_current_booking_rain_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_pill"
@@ -110,15 +132,22 @@
                 android:id="@+id/card_option1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:background="@drawable/bg_kh_card_choice"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_kh_card_choice"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
                 <RadioButton
-                    android:id="@+id/radio1" android:layout_width="20dp" android:layout_height="20dp"
+                    android:id="@+id/radio1"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:button="@drawable/bg_kh_reschedule_radio"
+                    android:buttonTint="@null"
                     android:checked="true"
-                    android:clickable="false" android:button="@drawable/bg_kh_reschedule_radio" android:minWidth="0dp" android:minHeight="0dp" android:buttonTint="@null" />
+                    android:clickable="false"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -134,6 +163,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tv_opt1_title"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -156,14 +186,16 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tv_opt1_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Mưa 20% · 26°C · Sân A1 còn trống"
+                        android:text="Mưa 20% · 26°C · Sân còn trống"
                         android:textColor="@color/text_muted"
                         android:textSize="12sp" />
 
                     <TextView
+                        android:id="@+id/tv_opt1_fee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -179,15 +211,22 @@
                 android:id="@+id/card_option2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:background="@drawable/bg_kh_card_choice"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_kh_card_choice"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
                 <RadioButton
-                    android:id="@+id/radio2" android:layout_width="20dp" android:layout_height="20dp"
+                    android:id="@+id/radio2"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:button="@drawable/bg_kh_reschedule_radio"
+                    android:buttonTint="@null"
                     android:checked="false"
-                    android:clickable="false" android:button="@drawable/bg_kh_reschedule_radio" android:minWidth="0dp" android:minHeight="0dp" android:buttonTint="@null" />
+                    android:clickable="false"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -203,6 +242,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tv_opt2_title"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -223,6 +263,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tv_opt2_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -231,6 +272,7 @@
                         android:textSize="12sp" />
 
                     <TextView
+                        android:id="@+id/tv_opt2_fee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -240,20 +282,27 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Option 3: Thứ Bảy -->
+            <!-- Option 3: Cuối tuần -->
             <LinearLayout
                 android:id="@+id/card_option3"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp" android:background="@drawable/bg_kh_card_choice"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_kh_card_choice"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
                 <RadioButton
-                    android:id="@+id/radio3" android:layout_width="20dp" android:layout_height="20dp"
+                    android:id="@+id/radio3"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:button="@drawable/bg_kh_reschedule_radio"
+                    android:buttonTint="@null"
                     android:checked="false"
-                    android:clickable="false" android:button="@drawable/bg_kh_reschedule_radio" android:minWidth="0dp" android:minHeight="0dp" android:buttonTint="@null" />
+                    android:clickable="false"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -269,6 +318,7 @@
                         android:orientation="horizontal">
 
                         <TextView
+                            android:id="@+id/tv_opt3_title"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
@@ -289,6 +339,7 @@
                     </LinearLayout>
 
                     <TextView
+                        android:id="@+id/tv_opt3_desc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
@@ -297,6 +348,7 @@
                         android:textSize="12sp" />
 
                     <TextView
+                        android:id="@+id/tv_opt3_fee"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"

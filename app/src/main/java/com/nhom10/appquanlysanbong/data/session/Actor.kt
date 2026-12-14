@@ -1,13 +1,16 @@
 package com.nhom10.appquanlysanbong.data.session
 
-import com.nhom10.appquanlysanbong.data.DemoData
+enum class Role(val label: String, val databaseValue: String?) {
+    GUEST("Khách vãng lai", null),
+    CUSTOMER("Khách hàng", "KHACH"),
+    RECEPTION("Nhân viên lễ tân", "LE_TAN"),
+    MANAGER("Nhân viên quản lý", "QUAN_LY"),
+    ADMIN("Quản trị viên", "QUAN_TRI");
 
-enum class Role(val label: String) {
-    GUEST("Khách vãng lai"),
-    CUSTOMER("Khách hàng"),
-    RECEPTION("Nhân viên lễ tân"),
-    MANAGER("Nhân viên quản lý"),
-    ADMIN("Quản trị viên")
+    companion object {
+        fun fromDatabase(value: String?): Role? =
+            value?.let { code -> entries.firstOrNull { it.databaseValue == code } }
+    }
 }
 
 data class Actor(
@@ -15,20 +18,8 @@ data class Actor(
     val name: String,
     val role: Role,
     val phone: String = "",
-    val skillLevel: Int = DemoData.DEFAULT_LEVEL
+    val profileId: String? = null,
+    val email: String? = null,
+    val vneidStatus: String? = null,
+    val address: String? = null
 )
-
-object DemoAccounts {
-    const val PASSWORD = "123456"
-    const val OTP = "482123"
-    val guest = Actor("guest", Role.GUEST.label, Role.GUEST)
-    val accounts = listOf(
-        Actor("trung", "Nguyễn Quốc Trung", Role.CUSTOMER, "0901234567"),
-        Actor("an", "Nguyễn Minh An", Role.CUSTOMER, "0901234568"),
-        Actor("reception", "Lễ tân ca trực", Role.RECEPTION, "0901234569"),
-        Actor("manager", "Quản lý sân", Role.MANAGER, "0901234570"),
-        Actor("admin", "Quản trị hệ thống", Role.ADMIN, "0901234571")
-    )
-
-    fun byPhone(phone: String) = accounts.find { it.phone == phone.filter(Char::isDigit) }
-}

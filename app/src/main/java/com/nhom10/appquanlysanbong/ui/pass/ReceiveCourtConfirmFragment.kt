@@ -5,7 +5,6 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.PassData
 import com.nhom10.appquanlysanbong.data.PassItem
 import com.nhom10.appquanlysanbong.databinding.FragmentReceiveCourtConfirmBinding
 import com.nhom10.appquanlysanbong.ui.common.vnd
@@ -20,13 +19,14 @@ class ReceiveCourtConfirmFragment : Fragment(R.layout.fragment_receive_court_con
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val code = arguments?.getString(ARG_CODE) ?: PassData.samplePasses.first().passCode
-        passItem = PassData.samplePasses.firstOrNull { it.passCode == code } ?: PassData.samplePasses.first()
+        @Suppress("DEPRECATION")
+        passItem = requireArguments().getSerializable(ARG_ITEM) as PassItem
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentReceiveCourtConfirmBinding.bind(view)
+
 
         val navigator = requireActivity() as Navigator
         binding.appbar.tvAppbarTitle.text = "Xác nhận nhận sân"
@@ -36,16 +36,17 @@ class ReceiveCourtConfirmFragment : Fragment(R.layout.fragment_receive_court_con
 
         binding.tvCourt.text = passItem.courtName
         binding.tvDate.text = passItem.date
-        binding.tvTime.text = "${passItem.time} (${passItem.duration})"
+        binding.tvTime.text = passItem.time
         binding.tvTotal.text = passItem.totalVnd.vnd()
         binding.tvDeposit.text = passItem.depositVnd.vnd()
         binding.tvRemain.text = passItem.remainVnd.vnd()
-        binding.btnConfirmPay.text = "Xác nhận & thanh toán ${passItem.depositVnd.vnd()}"
+        binding.btnConfirmPay.text = "Tiếp tục"
 
-        binding.tvBannerMsg.text = "Sau khi thanh toán, booking chuyển sang tên bạn và tiền cọc ${passItem.depositVnd.vnd()} được tính vào tiền sân. Bạn chỉ trả ${passItem.remainVnd.vnd()} còn lại khi đến sân."
+        binding.tvBannerMsg.text = "Giá pass là ${passItem.depositVnd.vnd()}. Khi xác nhận, quyền sử dụng sân và khoản cọc đã ghi trên phiếu sẽ chuyển sang bạn."
 
+        binding.btnConfirmPay.isEnabled = passItem.passCode.isNotBlank()
         binding.btnConfirmPay.setOnClickListener {
-            navigator.navigateTo(PassPaymentFragment.newInstance(passItem.passCode))
+            navigator.navigateTo(PassPaymentFragment.newInstance(passItem))
         }
         binding.btnBack.setOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
@@ -58,9 +59,9 @@ class ReceiveCourtConfirmFragment : Fragment(R.layout.fragment_receive_court_con
     }
 
     companion object {
-        private const val ARG_CODE = "pass_code"
-        fun newInstance(code: String) = ReceiveCourtConfirmFragment().apply {
-            arguments = Bundle().apply { putString(ARG_CODE, code) }
+        private const val ARG_ITEM = "pass_item"
+        fun newInstance(item: PassItem) = ReceiveCourtConfirmFragment().apply {
+            arguments = Bundle().apply { putSerializable(ARG_ITEM, item) }
         }
     }
 }

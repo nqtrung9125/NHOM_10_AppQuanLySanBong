@@ -20,4 +20,5 @@
     <dimen name="text_title">24sp</dimen>
     <dimen name="text_appbar">20sp</dimen>
     <dimen name="input_compact_height">42dp</dimen>
+    <dimen name="choice_touch_target">44dp</dimen>
 </resources>

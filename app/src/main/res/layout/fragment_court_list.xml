@@ -20,7 +20,8 @@
             android:layout_gravity="end|top"
             android:layout_marginTop="-45dp"
             android:layout_marginEnd="-40dp"
-            android:src="@drawable/ic_guest_deco_large" android:importantForAccessibility="no" />
+            android:src="@drawable/ic_guest_deco_large" android:importantForAccessibility="no"
+            android:contentDescription="@null" />
 
         <ImageView
             android:layout_width="56dp"
@@ -28,7 +29,8 @@
             android:layout_gravity="end|top"
             android:layout_marginTop="120dp"
             android:layout_marginEnd="79dp"
-            android:src="@drawable/ic_guest_deco_small" android:importantForAccessibility="no" />
+            android:src="@drawable/ic_guest_deco_small" android:importantForAccessibility="no"
+            android:contentDescription="@null" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -43,6 +45,7 @@
                 android:id="@+id/tvGreeting"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:textColor="@android:color/white"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -51,6 +54,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:includeFontPadding="false"
                 android:text="@string/home_question"
                 android:textColor="@color/lime"
                 android:textSize="@dimen/text_body" />
@@ -76,7 +80,8 @@
                     android:layout_width="22dp"
                     android:layout_height="22dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_kh_home_weather" />
+                    android:src="@drawable/ic_kh_home_weather"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:id="@+id/tvWeather"
@@ -112,7 +117,8 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_lt_search" />
+                    android:src="@drawable/ic_lt_search"
+                    android:contentDescription="@null" />
 
                 <EditText
                     android:id="@+id/edtSearch"
@@ -137,7 +143,8 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -149,46 +156,26 @@
             android:paddingBottom="12dp">
 
             <!-- Bộ lọc môn -->
-            <LinearLayout
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:scrollbars="none">
 
-                <TextView
-                    android:id="@+id/chipAll"
-                    style="@style/FilterChip"
-                    android:text="@string/filter_all" />
+                <LinearLayout
+                    android:id="@+id/sportFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
-                <TextView
-                    android:id="@+id/chipFootball"
-                    style="@style/FilterChip"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/filter_football" />
-
-                <TextView
-                    android:id="@+id/chipBadminton"
-                    style="@style/FilterChip"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/filter_badminton" />
-            </LinearLayout>
-
-            <LinearLayout
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnLiveCourts"
+                style="@style/ButtonPrimary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/chipPickleball"
-                    style="@style/FilterChip"
-                    android:text="@string/filter_pickleball" />
-
-                <TextView
-                    android:id="@+id/chipVolleyball"
-                    style="@style/FilterChip"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/filter_volleyball" />
-            </LinearLayout>
+                android:layout_marginTop="@dimen/space_l"
+                android:minHeight="@dimen/button_height"
+                android:text="@string/home_live_courts" />
 
             <!-- Thẻ sân bóng đá -->
             <LinearLayout
@@ -198,42 +185,59 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_card"
                 android:clickable="true"
+                android:clipToOutline="true"
                 android:focusable="true"
-                android:orientation="vertical"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:padding="@dimen/space_l">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/football_card_title"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                <ImageView
+                    style="@style/SportArtwork"
+                    android:layout_width="92dp"
+                    android:layout_height="96dp"
+                    android:src="@drawable/art_sport_football" />
 
-                <TextView
-                    android:layout_width="match_parent"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:text="@string/football_card_status"
-                    android:textColor="@color/brand"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:text="@string/football_card_meta"
-                    android:textColor="@color/text_muted"
-                    android:textSize="@dimen/text_label" />
+                    <TextView
+                        android:id="@+id/tvFootballSport"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_s"
-                    android:text="@string/football_card_detail"
-                    android:textColor="@color/text_primary"
-                    android:textSize="@dimen/text_body" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/football_card_status"
+                        android:textColor="@color/brand"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/football_card_meta"
+                        android:textColor="@color/text_muted"
+                        android:textSize="@dimen/text_label" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:text="@string/football_card_detail"
+                        android:textColor="@color/text_primary"
+                        android:textSize="@dimen/text_body" />
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Banner -->
@@ -251,7 +255,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" />
 
-            <!-- Danh sách sân (thêm bằng code từ DemoData) -->
+            <!-- Danh sách sân từ API -->
             <LinearLayout
                 android:id="@+id/llCourts"
                 android:layout_width="match_parent"

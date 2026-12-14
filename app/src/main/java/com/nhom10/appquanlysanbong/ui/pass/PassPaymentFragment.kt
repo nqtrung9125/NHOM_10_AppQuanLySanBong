@@ -2,36 +2,41 @@ package com.nhom10.appquanlysanbong.ui.pass
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.PassData
 import com.nhom10.appquanlysanbong.data.PassItem
+import com.nhom10.appquanlysanbong.data.remote.AuthResult
+import com.nhom10.appquanlysanbong.data.remote.CustomerBookingRepository
+import com.nhom10.appquanlysanbong.data.session.Role
+import com.nhom10.appquanlysanbong.data.session.SessionStore
 import com.nhom10.appquanlysanbong.databinding.FragmentPassPaymentBinding
-import com.nhom10.appquanlysanbong.ui.common.tintBackground
 import com.nhom10.appquanlysanbong.ui.common.vnd
+import kotlinx.coroutines.launch
 
-/** KH-24 Thanh toán cọc nhận sân chuyển nhượng. */
+/** KH-24 Xác nhận nhận sân chuyển nhượng. */
 class PassPaymentFragment : Fragment(R.layout.fragment_pass_payment) {
 
     private var _binding: FragmentPassPaymentBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var passItem: PassItem
-    private var selectedMethod = 0 // 0: wallet, 1: qr, 2: card
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val code = arguments?.getString(ARG_CODE) ?: PassData.samplePasses.first().passCode
-        passItem = PassData.samplePasses.firstOrNull { it.passCode == code } ?: PassData.samplePasses.first()
+        @Suppress("DEPRECATION")
+        passItem = requireArguments().getSerializable(ARG_ITEM) as PassItem
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentPassPaymentBinding.bind(view)
 
+
         val navigator = requireActivity() as Navigator
-        binding.appbar.tvAppbarTitle.text = "Thanh toán cọc nhận sân"
+        binding.appbar.tvAppbarTitle.text = "Xác nhận nhận sân"
         binding.appbar.btnBack.setOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
@@ -39,35 +44,41 @@ class PassPaymentFragment : Fragment(R.layout.fragment_pass_payment) {
         binding.tvPassCode.text = passItem.passCode
         binding.tvCourt.text = passItem.courtName
         binding.tvDate.text = passItem.date
-        binding.tvTime.text = "${passItem.time} (${passItem.duration})"
+        binding.tvTime.text = passItem.time
         binding.tvTotal.text = passItem.totalVnd.vnd()
         binding.tvDeposit.text = passItem.depositVnd.vnd()
         binding.tvRemain.text = passItem.remainVnd.vnd()
-        binding.btnPayNow.text = "Thanh toán ${passItem.depositVnd.vnd()}"
+        binding.btnPayNow.text = "Xác nhận chuyển nhượng"
 
-        binding.methodWallet.setOnClickListener { selectMethod(0) }
-        binding.methodQr.setOnClickListener { selectMethod(1) }
-        binding.methodCard.setOnClickListener { selectMethod(2) }
 
+        binding.btnPayNow.isEnabled = passItem.passCode.isNotBlank()
         binding.btnPayNow.setOnClickListener {
-            // Demo: nếu passCode là PS2026101800002 thì ra màn thất bại, ngược lại ra thành công
-            if (passItem.passCode.contains("1800002")) {
-                navigator.navigateTo(ReceiveFailureFragment.newInstance(passItem.passCode))
-            } else {
-                navigator.navigateTo(ReceiveSuccessFragment.newInstance(passItem.passCode))
+            if (SessionStore.current.role != Role.CUSTOMER) {
+                Toast.makeText(requireContext(), "Vui lòng đăng nhập tài khoản khách hàng.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            binding.btnPayNow.isEnabled = false
+            binding.btnPayNow.text = "Đang xử lý..."
+            viewLifecycleOwner.lifecycleScope.launch {
+                val res = CustomerBookingRepository.acceptPass(passItem.passCode)
+                if (_binding == null || !isAdded) return@launch
+                binding.btnPayNow.isEnabled = true
+                binding.btnPayNow.text = "Xác nhận chuyển nhượng"
+                when (res) {
+                    is AuthResult.Success -> {
+                        val dto = res.data
+                        if (dto != null) {
+                            navigator.navigateTo(ReceiveSuccessFragment.newInstance(passItem, dto.maDatSan))
+                        } else {
+                            Toast.makeText(requireContext(), "Không nhận được phiếu chuyển nhượng.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    is AuthResult.Failure -> {
+                        Toast.makeText(requireContext(), res.message, Toast.LENGTH_LONG).show()
+                    }
+                }
             }
         }
-    }
-
-    private fun selectMethod(index: Int) {
-        selectedMethod = index
-        binding.radioWallet.isChecked = index == 0
-        binding.radioQr.isChecked = index == 1
-        binding.radioCard.isChecked = index == 2
-
-        binding.methodWallet.tintBackground(if (index == 0) R.color.brand_tint else null)
-        binding.methodQr.tintBackground(if (index == 1) R.color.brand_tint else null)
-        binding.methodCard.tintBackground(if (index == 2) R.color.brand_tint else null)
     }
 
     override fun onDestroyView() {
@@ -76,9 +87,9 @@ class PassPaymentFragment : Fragment(R.layout.fragment_pass_payment) {
     }
 
     companion object {
-        private const val ARG_CODE = "pass_code"
-        fun newInstance(code: String) = PassPaymentFragment().apply {
-            arguments = Bundle().apply { putString(ARG_CODE, code) }
+        private const val ARG_ITEM = "pass_item"
+        fun newInstance(item: PassItem) = PassPaymentFragment().apply {
+            arguments = Bundle().apply { putSerializable(ARG_ITEM, item) }
         }
     }
 }

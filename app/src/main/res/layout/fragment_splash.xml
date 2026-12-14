@@ -10,7 +10,8 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="fitXY"
-        android:src="@drawable/ic_kh_splash_court" />
+        android:src="@drawable/ic_kh_splash_court"
+        android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -54,7 +55,8 @@
             android:layout_height="10dp"
             android:layout_marginTop="14dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_kh_splash_loader" />
+            android:src="@drawable/ic_kh_splash_loader"
+            android:contentDescription="@null" />
     </LinearLayout>
 
     <TextView

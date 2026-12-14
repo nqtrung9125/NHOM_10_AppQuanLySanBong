@@ -1,9 +1,12 @@
 package com.nhom10.appquanlysanbong.data
 
+import com.nhom10.appquanlysanbong.data.booking.Reservation
+import com.nhom10.appquanlysanbong.data.booking.ScheduleDays
+import java.io.Serializable
+
 data class PassItem(
     val passCode: String,
     val courtName: String,
-    val sportLabel: String,
     val date: String,
     val time: String,
     val totalVnd: Int,
@@ -14,54 +17,30 @@ data class PassItem(
     val duration: String,
     val poster: String,
     val deadline: String
-)
+) : Serializable
 
-object PassData {
-    val samplePasses = listOf(
-        PassItem(
-            passCode = "PS2026101600004",
-            courtName = "Sân A3 · Cầu lông",
-            sportLabel = "Cầu lông",
-            date = "Thứ Sáu, 16/10/2026",
-            time = "18:00 – 20:00",
-            totalVnd = 400_000,
-            depositVnd = 120_000,
-            remainVnd = 280_000,
-            timerBadge = "Còn 21 giờ",
-            courtType = "Cầu lông · Thảm PVC",
-            duration = "2 giờ",
-            poster = "Trần M. K.",
-            deadline = "16:00 · 16/10/2026"
-        ),
-        PassItem(
-            passCode = "PS2026101700012",
-            courtName = "Sân B1 · Pickleball",
-            sportLabel = "Pickleball",
-            date = "Thứ Bảy, 17/10/2026",
-            time = "19:00 – 20:30",
-            totalVnd = 675_000,
-            depositVnd = 202_500,
-            remainVnd = 472_500,
-            timerBadge = "Sắp hết hạn",
-            courtType = "Pickleball · Sơn acrylic",
-            duration = "1.5 giờ",
-            poster = "Nguyễn Văn H.",
-            deadline = "17:00 · 17/10/2026"
-        ),
-        PassItem(
-            passCode = "PS2026101800002",
-            courtName = "Sân A1 · Cầu lông",
-            sportLabel = "Cầu lông",
-            date = "Chủ Nhật, 18/10/2026",
-            time = "17:00 – 18:00",
-            totalVnd = 300_000,
-            depositVnd = 90_000,
-            remainVnd = 210_000,
-            timerBadge = "Còn 2 ngày",
-            courtType = "Cầu lông · Thảm PVC",
-            duration = "1 giờ",
-            poster = "Lê Thị T.",
-            deadline = "15:00 · 18/10/2026"
-        )
+internal fun Reservation.toPassItem(): PassItem {
+    val startMs = ScheduleDays.startMillis(day, start, startTime.takeLast(2).toInt())
+    val remaining = startMs - System.currentTimeMillis()
+    val hours = remaining / 3_600_000L
+    val badge = when {
+        remaining <= 0 -> "Hết hạn"
+        hours < 2 -> "Sắp hết hạn"
+        hours >= 48 -> "Còn ${hours / 24} ngày"
+        else -> "Còn $hours giờ"
+    }
+    return PassItem(
+        passCode = requireNotNull(passId),
+        courtName = courtName,
+        date = dateLabel,
+        time = timeLabel,
+        totalVnd = total,
+        depositVnd = passPrice,
+        remainVnd = total - deposit,
+        timerBadge = badge,
+        courtType = tenMon.orEmpty(),
+        duration = ((end - start) * 60 + endTime.takeLast(2).toInt() - startTime.takeLast(2).toInt()).let { "$it phút" },
+        poster = "Thành viên Vào Sân",
+        deadline = ScheduleDays.deadline(startMs)
     )
 }

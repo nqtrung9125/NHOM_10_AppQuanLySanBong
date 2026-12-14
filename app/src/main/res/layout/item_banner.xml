@@ -7,7 +7,8 @@
     android:clipChildren="true"
     android:clipToOutline="true"
     android:elevation="6dp"
-    android:focusable="true">
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
 
     <ImageView
         android:layout_width="90dp"
@@ -16,7 +17,8 @@
         android:layout_marginTop="-30dp"
         android:layout_marginEnd="-4dp"
         android:src="@drawable/ic_kh_home_search_deco"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -38,6 +40,7 @@
                 android:id="@+id/tvBannerTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:textColor="@android:color/white"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -47,6 +50,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:includeFontPadding="false"
                 android:textColor="@color/brand_soft_text"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -56,8 +60,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:background="@drawable/bg_filter"
-            android:backgroundTint="@color/surface"
+            android:background="@drawable/bg_search"
+            android:includeFontPadding="false"
             android:paddingStart="14dp"
             android:paddingTop="8dp"
             android:paddingEnd="14dp"

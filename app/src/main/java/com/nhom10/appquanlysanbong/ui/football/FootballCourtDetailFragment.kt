@@ -6,13 +6,18 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.courts.CourtCatalog
+import androidx.lifecycle.lifecycleScope
+import com.nhom10.appquanlysanbong.data.Court
+import com.nhom10.appquanlysanbong.data.remote.AuthResult
+import com.nhom10.appquanlysanbong.data.remote.CustomerSocialRepository
+import kotlinx.coroutines.launch
 import com.nhom10.appquanlysanbong.data.courts.displayName
 import com.nhom10.appquanlysanbong.databinding.FragmentFootballCourtDetailBinding
 import com.nhom10.appquanlysanbong.databinding.ItemRowBinding
 import com.nhom10.appquanlysanbong.ui.booking.BookingFragment
 import com.nhom10.appquanlysanbong.ui.common.BottomNav
 import com.nhom10.appquanlysanbong.ui.common.NavTab
+import com.nhom10.appquanlysanbong.ui.common.setSportArtwork
 
 /** KH-43. Bảng giá hiện tại và lối vào luồng đặt sân dùng chung. */
 class FootballCourtDetailFragment : Fragment(R.layout.fragment_football_court_detail) {
@@ -25,17 +30,31 @@ class FootballCourtDetailFragment : Fragment(R.layout.fragment_football_court_de
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
         BottomNav.setup(screen.bottomNav, NavTab.HOME, navigator)
-        val court = CourtCatalog(requireContext()).find(arguments?.getString(COURT_ID))
-        if (court == null) {
-            screen.appbar.tvAppbarTitle.text = "Sân bóng đá"
+        screen.btnPickTime.isVisible = false
+        screen.tvSubtitle.text = "Đang tải thông tin sân…"
+        val id = arguments?.getString(COURT_ID)
+        if (id == null) {
             screen.tvSubtitle.text = "Không tìm thấy sân."
-            screen.btnPickTime.isVisible = false
             return
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = CustomerSocialRepository.getCourt(id)) {
+                is AuthResult.Success -> {
+                    val court = result.data
+                    if (court == null) screen.tvSubtitle.text = "Không tìm thấy sân."
+                    else renderCourt(screen, court, navigator)
+                }
+                is AuthResult.Failure -> screen.tvSubtitle.text = result.message
+            }
+        }
+    }
+
+    private fun renderCourt(screen: FragmentFootballCourtDetailBinding, court: Court, navigator: Navigator) {
+        screen.ivCourtArt.setSportArtwork(court.maMon)
         screen.appbar.tvAppbarTitle.text = court.displayName
-        screen.tvSubtitle.text = if (court.available) "Sân phù hợp đội ${court.maxPlayers} người" else "Sân đang tạm ngưng"
+        screen.tvSubtitle.text = if (court.available) "${court.playersPerSide ?: "—"} người mỗi bên" else "Sân đang tạm ngưng"
         screen.tvAmenities.text = court.description
-        screen.tvPricingTitle.text = "Bảng giá sân ${court.maxPlayers} người"
+        screen.tvPricingTitle.text = "Bảng giá · ${court.tenLoaiSan ?: court.tenMon}"
         court.prices.forEach { price ->
             val row = ItemRowBinding.inflate(layoutInflater, screen.llPriceRows, false)
             row.tvRowLabel.text = price.label

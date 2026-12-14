@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="160dp"
+    android:viewportWidth="320"
+    android:viewportHeight="160">
+
+    <path android:fillColor="@color/sport_art_background"
+        android:pathData="M0,0H320V160H0Z" />
+    <path android:fillColor="@color/sport_art_arch"
+        android:pathData="M0,120C65,24 129,-4 211,-5H320V68C247,25 180,32 132,70C95,99 84,139 74,160H0Z" />
+    <path android:strokeColor="@color/sport_art_halo" android:strokeWidth="1"
+        android:pathData="M-6,118C81,22 153,7 224,20C264,26 294,35 324,48 M-8,133C69,44 148,18 204,28C253,33 288,43 321,59" />
+    <path android:fillColor="@color/sport_art_deep"
+        android:pathData="M79,50H241L291,127L278,143H42L29,127Z" />
+    <path android:fillColor="@color/sport_art_football"
+        android:pathData="M79,47H241L291,127H29Z" />
+    <path android:fillColor="@color/sport_art_football_stripe"
+        android:pathData="M104,47H127L106,127H72Z M150,47H174L182,127H143Z M197,47H219L250,127H216Z" />
+    <path android:strokeColor="@color/sport_art_lines" android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M88,55H232L270,117H50Z M160,55V117 M160,73C149,73 140,78 140,86C140,93 149,98 160,98C171,98 180,93 180,86C180,78 171,73 160,73Z M76,75H114L101,101H59 M244,75H206L219,101H261 M69,84H94L88,93H64 M251,84H226L232,93H256" />
+    <path android:fillColor="@color/sport_art_deep" android:fillAlpha="0.36"
+        android:pathData="M210,114A25,6 0,1 0 260,114A25,6 0,1 0 210,114Z" />
+    <path android:fillColor="@color/sport_art_lines"
+        android:pathData="M209,93A25,25 0,1 0 259,93A25,25 0,1 0 209,93Z" />
+    <path android:fillColor="@color/sport_art_deep"
+        android:pathData="M234,84L244,90L241,102H229L225,91Z M229,69L222,76L213,79C217,72 222,69 229,69Z M246,72L251,81L256,83C254,78 250,74 246,72Z M258,97L251,102L249,112C255,108 258,103 258,97Z M236,118L230,111L219,110C223,115 230,118 236,118Z M210,93L215,94L217,104L213,107C211,102 210,99 210,93Z" />
+    <path android:strokeColor="@color/sport_art_arch" android:strokeWidth="1.2"
+        android:pathData="M222,76L225,91L215,94 M251,81L244,90 M251,102L241,102L230,111" />
+    <path android:fillColor="@color/sport_art_mint"
+        android:pathData="M56,43H69V45H56Z M251,44H265V46H251Z M91,138H112V140H91Z M210,138H229V140H210Z" />
+</vector>

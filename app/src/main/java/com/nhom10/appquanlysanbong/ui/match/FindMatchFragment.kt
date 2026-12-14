@@ -3,22 +3,41 @@ package com.nhom10.appquanlysanbong.ui.match
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.LinearLayout
 import android.widget.TextView
+import com.nhom10.appquanlysanbong.ui.common.setChipSelected
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.DemoData
-import com.nhom10.appquanlysanbong.data.MatchItem
+import com.nhom10.appquanlysanbong.data.remote.AuthResult
+import com.nhom10.appquanlysanbong.data.remote.CustomerSocialRepository
+import com.nhom10.appquanlysanbong.data.remote.OpenMatchItemDto
+import com.nhom10.appquanlysanbong.data.remote.ReceptionSport
+import com.nhom10.appquanlysanbong.data.remote.SportCatalogRepository
+import com.nhom10.appquanlysanbong.ui.common.sportFilters
+import kotlinx.coroutines.Job
+import com.nhom10.appquanlysanbong.data.session.Role
+import com.nhom10.appquanlysanbong.data.session.SessionStore
 import com.nhom10.appquanlysanbong.databinding.FragmentFindMatchBinding
+import com.nhom10.appquanlysanbong.databinding.ItemMatchCardBinding
 import com.nhom10.appquanlysanbong.ui.common.BottomNav
 import com.nhom10.appquanlysanbong.ui.common.NavTab
-import com.nhom10.appquanlysanbong.ui.matchmaking.CustomerMatchmakingFragment
+import com.nhom10.appquanlysanbong.ui.common.tintBackground
+import com.nhom10.appquanlysanbong.ui.common.vnd
+import com.nhom10.appquanlysanbong.ui.matchmaking.MatchmakingRequestFragment
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlin.math.roundToInt
 
 /** KH-11: Tìm trận và tìm bạn chơi. */
 class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
@@ -26,18 +45,27 @@ class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
     private var _binding: FragmentFindMatchBinding? = null
     private val binding get() = _binding!!
 
-    private val matches = DemoData.matchItems
+    private var matches: List<OpenMatchItemDto> = emptyList()
+    private var userLevel = "Trung bình"
+    private val allLevels = listOf("Vui vẻ", "Trung bình", "Khá", "Mạnh")
 
     private var selectedSport: String? = null
+    private var sports = emptyList<ReceptionSport>()
+    private var sportError: String? = null
+    private var matchError: String? = null
+    private var loading = false
+    private var request: Job? = null
     private var todayOnly = false
     private var selectedMode = "Tìm bạn chơi"
     private var suggestionsOnly = false
-    private val suggestedLevels = DemoData.LEVELS.drop(DemoData.DEFAULT_LEVEL).take(2)
+    private val suggestedLevels: List<String>
+        get() = allLevels.drop(allLevels.indexOf(userLevel).coerceAtLeast(0)).take(2)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentFindMatchBinding.bind(view)
+        if (savedInstanceState != null) selectedSport = savedInstanceState.getString("sport")
 
         BottomNav.setup(
             binding.bottomNav,
@@ -50,47 +78,31 @@ class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
         }
 
         binding.btnStaffMatch.setOnClickListener {
-            (requireActivity() as Navigator).navigateTo(CustomerMatchmakingFragment())
+            (requireActivity() as Navigator).navigateTo(MatchmakingRequestFragment())
         }
 
         binding.tabFindOpponent.setOnClickListener {
             selectedMode = "Bắt đối"
             updateModeStyles()
-            renderMatches()
+            loadMatchesFromDatabase()
         }
 
         binding.tabFindFriends.setOnClickListener {
             selectedMode = "Tìm bạn chơi"
             updateModeStyles()
-            renderMatches()
+            loadMatchesFromDatabase()
         }
 
         binding.chipNear.setOnClickListener {
             todayOnly = false
             updateFilterStyles()
-            renderMatches()
+            loadMatchesFromDatabase()
         }
 
         binding.chipToday.setOnClickListener {
             todayOnly = true
             updateFilterStyles()
-            renderMatches()
-        }
-
-        binding.chipBadminton.setOnClickListener {
-            selectedSport =
-                if (selectedSport == "Cầu lông") null else "Cầu lông"
-
-            updateFilterStyles()
-            renderMatches()
-        }
-
-        binding.chipPickleball.setOnClickListener {
-            selectedSport =
-                if (selectedSport == "Pickleball") null else "Pickleball"
-
-            updateFilterStyles()
-            renderMatches()
+            loadMatchesFromDatabase()
         }
 
         binding.btnMatchSuggestions.setOnClickListener {
@@ -101,6 +113,50 @@ class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
         updateModeStyles()
         updateFilterStyles()
         renderMatches()
+        if (SessionStore.current.role == Role.CUSTOMER) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val result = CustomerSocialRepository.getProfile()
+                if (result is AuthResult.Success) result.data?.let {
+                    userLevel = it.trinhDo
+                    renderMatches()
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = SportCatalogRepository.sports()) {
+                is AuthResult.Success -> { sports = result.data.orEmpty(); sportError = null }
+                is AuthResult.Failure -> sportError = result.message
+            }
+            updateFilterStyles()
+            renderMatches()
+        }
+        loadMatchesFromDatabase()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("sport", selectedSport)
+    }
+
+    private fun loadMatchesFromDatabase() {
+        request?.cancel()
+        loading = true
+        matchError = null
+        matches = emptyList()
+        renderMatches()
+        val mode = if (selectedMode == "Bắt đối") "BAT_DOI" else "TIM_BAN_CHOI"
+        request = viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = CustomerSocialRepository.getMatches(mode = mode, sport = selectedSport, todayOnly = todayOnly)) {
+                is AuthResult.Success -> matches = result.data.orEmpty()
+                is AuthResult.Failure -> matchError = result.message
+            }
+            loading = false
+            renderMatches()
+        }
     }
 
     private fun updateModeStyles() {
@@ -147,44 +203,30 @@ class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
     }
 
     private fun updateFilterStyles() {
-        styleChip(binding.chipNear, !todayOnly)
-        styleChip(binding.chipToday, todayOnly)
-        styleChip(binding.chipBadminton, selectedSport == "Cầu lông")
-        styleChip(binding.chipPickleball, selectedSport == "Pickleball")
-    }
-
-    private fun styleChip(chip: TextView, selected: Boolean) {
-        val ctx = requireContext()
-
-        chip.setTextColor(
-            ContextCompat.getColor(
-                ctx,
-                if (selected) android.R.color.white
-                else R.color.text_primary
-            )
-        )
-
-        chip.background = ContextCompat.getDrawable(
-            ctx,
-            if (selected) R.drawable.bg_button_primary
-            else R.drawable.bg_pill
-        )
+        binding.chipNear.setChipSelected(!todayOnly)
+        binding.chipToday.setChipSelected(todayOnly)
+        binding.sportFilters.sportFilters(sports, selectedSport) {
+            if (it != selectedSport) {
+                selectedSport = it
+                updateFilterStyles()
+                loadMatchesFromDatabase()
+            }
+        }
     }
 
     private fun renderMatches() {
         binding.btnMatchSuggestions.setText(if (suggestionsOnly) R.string.match_suggestions_reset else R.string.match_suggestions_show)
         binding.btnMatchSuggestions.isSelected = suggestionsOnly
         val filtered = matches.filter { match ->
-            (selectedSport == null || match.sport == selectedSport) &&
-                (!todayOnly || match.schedule.startsWith("Hôm nay")) &&
-                (!suggestionsOnly || match.level in suggestedLevels)
+            (selectedSport == null || match.maMon == selectedSport) &&
+                (!suggestionsOnly || match.trinhDo in suggestedLevels)
         }
 
         binding.llMatches.removeAllViews()
 
-        if (filtered.isEmpty()) {
+        if (filtered.isEmpty() || sportError != null) {
             binding.llMatches.addView(TextView(requireContext()).apply {
-                text = "Chưa có trận phù hợp với bộ lọc."
+                text = matchError ?: sportError ?: if (loading) "Đang tải danh sách trận…" else "Chưa có trận phù hợp với bộ lọc."
                 textSize = 13f
                 gravity = Gravity.CENTER
                 setTextColor(
@@ -195,7 +237,6 @@ class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
                 )
                 setPadding(0, dp(24), 0, dp(24))
             })
-            return
         }
 
         filtered.forEach { match ->
@@ -203,102 +244,81 @@ class FindMatchFragment : Fragment(R.layout.fragment_find_match) {
         }
     }
 
-    private fun createMatchCard(match: MatchItem): View {
+    private fun createMatchCard(match: OpenMatchItemDto): View {
         val ctx = requireContext()
+        val card = ItemMatchCardBinding.inflate(layoutInflater, binding.llMatches, false)
+        card.matchCourt.text = "${match.tenSan} · ${match.tenMon}"
+        card.matchLevel.text = match.trinhDo
+        card.matchSchedule.text = formatSchedule(match.batDau, match.ketThuc, match.khoangCachKm)
+        card.matchPlayers.text = "${match.soNguoiHienTai}/${match.soNguoiToiDa} người"
+        val missing = (match.soNguoiToiDa - match.soNguoiHienTai).coerceAtLeast(0)
+        card.matchMissing.text = if (missing > 0) "Còn thiếu $missing" else "Đã đủ người"
+        card.matchPrice.text = "${match.tienMoiNguoi.roundToInt().vnd()}/người"
 
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(14), dp(14), dp(14))
-            background = ContextCompat.getDrawable(ctx, R.drawable.bg_card)
-            elevation = dp(1).toFloat()
+        val isPreferredLevel = match.trinhDo == userLevel
+        card.matchLevel.tintBackground(if (isPreferredLevel) R.color.warning_bg else R.color.brand_tint)
+        card.matchLevel.setTextColor(ContextCompat.getColor(ctx,
+            if (isPreferredLevel) R.color.warning_text else R.color.brand))
+        if (isPreferredLevel) {
+            val brand = ContextCompat.getColor(ctx, R.color.brand)
+            val stroke = ColorUtils.blendARGB(brand, Color.WHITE, 0.35f)
+            (card.root.background.mutate() as? GradientDrawable)?.setStroke(dp(2), stroke)
         }
 
-        card.addView(TextView(ctx).apply {
-            text = match.court
-            textSize = 15f
-            setTextColor(
-                ContextCompat.getColor(ctx, R.color.text_primary)
-            )
-            typeface = Typeface.DEFAULT_BOLD
-        })
+        card.matchProgress.max = match.soNguoiToiDa.coerceAtLeast(1)
+        card.matchProgress.progress = match.soNguoiHienTai.coerceIn(0, card.matchProgress.max)
 
-        card.addView(TextView(ctx).apply {
-            text = "Trình độ: ${match.level}"
-            textSize = 12f
-            setTextColor(ContextCompat.getColor(ctx, R.color.brand))
-            setPadding(0, dp(4), 0, dp(3))
-        })
-
-        card.addView(TextView(ctx).apply {
-            text = match.schedule
-            textSize = 12f
-            setTextColor(
-                ContextCompat.getColor(ctx, R.color.text_muted)
-            )
-        })
-
-        val bottomRow = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(10), 0, 0)
-        }
-
-        bottomRow.addView(TextView(ctx).apply {
-            text = "${match.players} · ${match.missing}\n${match.price}"
-            textSize = 12f
-            setTextColor(
-                ContextCompat.getColor(ctx, R.color.text_primary)
-            )
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-        })
-
-        bottomRow.addView(TextView(ctx).apply {
-            text = if (selectedMode == "Bắt đối") {
-                "Gửi lời mời"
-            } else {
-                "Tham gia"
+        when {
+            match.laChuTran -> {
+                card.matchAction.text = "Trận của bạn"
+                card.matchAction.isEnabled = false
             }
-
-            textSize = 13f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(
-                ContextCompat.getColor(ctx, android.R.color.white)
-            )
-            setPadding(dp(14), dp(9), dp(14), dp(9))
-            background = ContextCompat.getDrawable(
-                ctx,
-                R.drawable.bg_button_primary
-            )
-
-            setOnClickListener {
-                val message = if (selectedMode == "Bắt đối") {
-                    "Đã gửi lời mời bắt đối (demo)"
-                } else {
-                    "Đã gửi yêu cầu tham gia trận (demo)"
+            match.daThamGia -> {
+                card.matchAction.text = "Đã tham gia"
+                card.matchAction.isEnabled = false
+            }
+            missing == 0 -> {
+                card.matchAction.text = "Đã đủ"
+                card.matchAction.isEnabled = false
+            }
+            else -> {
+                card.matchAction.isEnabled = true
+                card.matchAction.text = if (selectedMode == "Bắt đối") "Gửi lời mời" else "Tham gia"
+                card.matchAction.setOnClickListener {
+                    if (SessionStore.current.role != Role.CUSTOMER) {
+                        Toast.makeText(ctx, "Vui lòng đăng nhập tài khoản khách hàng.", Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    card.matchAction.isEnabled = false
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        val res = CustomerSocialRepository.joinMatch(match.maTran)
+                        if (_binding == null || !isAdded) return@launch
+                        when (res) {
+                            is AuthResult.Success -> {
+                                Toast.makeText(ctx, "Đã tham gia trận thành công!", Toast.LENGTH_SHORT).show()
+                                loadMatchesFromDatabase()
+                            }
+                            is AuthResult.Failure -> {
+                                card.matchAction.isEnabled = true
+                                Toast.makeText(ctx, res.message, Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
                 }
-
-                Toast.makeText(
-                    ctx,
-                    message,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
-        })
-
-        card.addView(bottomRow)
-
-        card.layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            bottomMargin = dp(10)
         }
+        return card.root
+    }
 
-        return card
+    private fun formatSchedule(startIso: String, endIso: String, distanceKm: Double): String {
+        val inFmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT)
+        val dayFmt = SimpleDateFormat("dd/MM", Locale.ROOT)
+        val timeFmt = SimpleDateFormat("HH:mm", Locale.ROOT)
+        val start = runCatching { inFmt.parse(startIso.take(19)) }.getOrNull()
+        val end = runCatching { inFmt.parse(endIso.take(19)) }.getOrNull()
+        val datePart = if (start != null) dayFmt.format(start) else startIso.take(10)
+        val timePart = if (start != null && end != null) "${timeFmt.format(start)} – ${timeFmt.format(end)}" else ""
+        return "$datePart · $timePart · cách ${String.format(Locale.forLanguageTag("vi-VN"), "%.1f", distanceKm)} km"
     }
 
     private fun comingSoon() {

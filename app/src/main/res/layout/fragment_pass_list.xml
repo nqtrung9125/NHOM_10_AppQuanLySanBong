@@ -14,7 +14,11 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="16dp" android:paddingBottom="16dp" android:scrollbars="none">
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingTop="16dp"
+        android:paddingBottom="16dp"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,11 +30,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_outline"
-                android:backgroundTint="#E0E7FF"
+                android:backgroundTint="@color/status_active_surface"
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_info" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_ql_info"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="0dp"
@@ -38,7 +49,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:text="Người nhận chỉ trả đúng số tiền cọc người đăng đã thanh toán. Không có phí pass."
-                    android:textColor="#3730A3"
+                    android:textColor="@color/status_active_text"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -46,16 +57,32 @@
             <TextView
                 android:id="@+id/btn_post_pass"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/button_height"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_outline"
+                android:background="@drawable/bg_guest_outline"
+                android:focusable="true"
                 android:gravity="center"
                 android:text="Đăng pass sân của tôi"
                 android:textColor="@color/brand"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <!-- Danh sách pass items -->
+            <HorizontalScrollView
+                android:id="@+id/passFiltersScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/passSportFilters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
             <LinearLayout
                 android:id="@+id/ll_pass_list"
                 android:layout_width="match_parent"
@@ -64,4 +91,8 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
+
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_bottom_nav" />
 </LinearLayout>

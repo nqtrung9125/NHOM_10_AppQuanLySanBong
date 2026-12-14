@@ -23,12 +23,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <LinearLayout style="@style/KhCompactFilters">
-                <TextView android:id="@+id/chip_all" style="@style/KhCompactFilter" android:text="Tất cả" />
-                <TextView android:id="@+id/chip_5" style="@style/KhCompactFilter" android:layout_marginStart="8dp" android:text="Sân 5" />
-                <TextView android:id="@+id/chip_7" style="@style/KhCompactFilter" android:layout_marginStart="8dp" android:text="Sân 7" />
-                <TextView android:id="@+id/chip_11" style="@style/KhCompactFilter" android:layout_marginStart="8dp" android:text="Sân 11" />
-            </LinearLayout>
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/type_filters"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
             <LinearLayout
                 android:id="@+id/ll_football_courts"
@@ -39,7 +44,7 @@
 
             <LinearLayout style="@style/KhNoteInfo">
                 <TextView style="@style/KhNoteInfoTitle" android:text="Chọn môn tại trang chủ" />
-                <TextView style="@style/KhNoteInfoBody" android:text="Cầu lông, pickleball và bóng chuyền vẫn có trong bộ lọc môn thể thao." />
+                <TextView style="@style/KhNoteInfoBody" android:text="Có thể chọn môn khác từ bộ lọc ở trang chủ." />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

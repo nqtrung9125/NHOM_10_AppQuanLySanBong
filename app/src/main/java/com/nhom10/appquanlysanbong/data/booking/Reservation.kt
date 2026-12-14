@@ -11,7 +11,7 @@ enum class ReservationState(val label: String) {
     CHECKED_IN("Đã nhận sân"),
     COMPLETED("Đã trả sân"),
     PASSING("Đang pass sân"),
-    TRANSFERRED("Đã chuyển nhượng"),
+    TRANSFERRED("Đã pass sân"),
     REFUND_REQUESTED("Chờ xử lý hoàn cọc"),
     REFUNDED("Đã hoàn cọc"),
     CANCELLED("Đã hủy"),
@@ -33,10 +33,28 @@ data class Reservation(
     val day: String, val start: Int, val end: Int, val total: Int,
     val state: ReservationState, val expiresAt: Long = 0, val passPrice: Int = 0,
     val contactName: String = "",
-    val depositMethod: DepositMethod? = null
+    val depositMethod: DepositMethod? = null,
+    val maMon: String? = null,
+    val tenMon: String? = null,
+    val passId: String? = null,
+    val requestedDeposit: Int? = null,
+    val startTime: String = String.format(Locale.ROOT, "%02d:00", start),
+    val endTime: String = String.format(Locale.ROOT, "%02d:00", end),
+    val paidDeposit: Int = 0,
+    val refundStatus: String? = null,
+    val refundAmount: Int? = null,
+    val awaitingSettlement: Boolean = false
 ) {
-    val deposit get() = BookingRules.deposit(total)
-    val timeLabel get() = String.format(Locale.ROOT, "%02d:00 – %02d:00", start, end)
+    val refundLabel: String?
+        get() = when (refundStatus) {
+            "CHO_XU_LY" -> "Chờ xử lý hoàn cọc"
+            "DA_DUYET" -> "Đã duyệt hoàn cọc"
+            "TU_CHOI" -> "Từ chối hoàn cọc"
+            "THANH_CONG" -> "Đã hoàn tiền cọc"
+            else -> null
+        }
+    val deposit get() = requestedDeposit ?: BookingRules.deposit(total)
+    val timeLabel get() = "$startTime – $endTime"
     val dateLabel get() = day.split('-').asReversed().joinToString("/")
 }
 
@@ -49,9 +67,10 @@ object ScheduleDays {
             add(Calendar.DAY_OF_YEAR, offset)
         }.let { formatter().format(it.time) }
 
-    fun startMillis(day: String, hour: Int): Long = Calendar.getInstance().apply {
+    fun startMillis(day: String, hour: Int, minute: Int = 0): Long = Calendar.getInstance().apply {
         time = requireNotNull(formatter().parse(day))
         set(Calendar.HOUR_OF_DAY, hour)
+        set(Calendar.MINUTE, minute)
     }.timeInMillis
 
     fun calendar(day: String): Calendar =

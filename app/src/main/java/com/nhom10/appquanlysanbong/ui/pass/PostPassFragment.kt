@@ -2,9 +2,11 @@ package com.nhom10.appquanlysanbong.ui.pass
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
+import com.nhom10.appquanlysanbong.data.booking.ScheduleDays
 import com.nhom10.appquanlysanbong.databinding.FragmentPostPassBinding
 import com.nhom10.appquanlysanbong.ui.common.vnd
 
@@ -14,12 +16,14 @@ class PostPassFragment : Fragment(R.layout.fragment_post_pass) {
     private var _binding: FragmentPostPassBinding? = null
     private val binding get() = _binding!!
 
-    private var court: String = "Sân A3 · Cầu lông"
-    private var date: String = "Thứ Sáu, 16/10/2026"
-    private var time: String = "18:00 – 20:00"
-    private var total: Int = 400_000
-    private var deposit: Int = 120_000
-    private var bookingCode: String = "DS2026101600031"
+    private var court: String = "Chưa có thông tin sân"
+    private var date: String = ""
+    private var time: String = ""
+    private var total: Int = 0
+    private var deposit: Int = 0
+    private var bookingCode: String = ""
+    private var day: String = ""
+    private var startHour: Int = 18
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,6 +34,8 @@ class PostPassFragment : Fragment(R.layout.fragment_post_pass) {
             total = it.getInt(ARG_TOTAL, total)
             deposit = it.getInt(ARG_DEPOSIT, deposit)
             bookingCode = it.getString(ARG_CODE, bookingCode)
+            day = it.getString(ARG_DAY, day)
+            if (it.containsKey(ARG_START)) startHour = it.getInt(ARG_START, startHour)
         }
     }
 
@@ -50,17 +56,31 @@ class PostPassFragment : Fragment(R.layout.fragment_post_pass) {
         binding.tvDeposit.text = deposit.vnd()
         binding.tvReceiveBack.text = deposit.vnd()
 
+        val deadlineStr = if (day.isNotBlank()) {
+            val startMinute = time.substringBefore(" – ").substringAfter(':').toIntOrNull() ?: 0
+            ScheduleDays.deadline(ScheduleDays.startMillis(day, startHour, startMinute))
+        } else {
+            "—"
+        }
+
+        binding.etDeadline.setText(deadlineStr)
+        binding.etPassPrice.setText(deposit.toString())
+
         binding.btnContinue.setOnClickListener {
-            val note = binding.etNote.text?.toString().orEmpty()
+            val price = binding.etPassPrice.text.toString().trim().toIntOrNull()
+            if (price == null || price !in 1..deposit) {
+                Toast.makeText(requireContext(), "Giá pass phải lớn hơn 0 và tối đa ${deposit.vnd()}.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
             navigator.navigateTo(
                 ConfirmPostPassFragment.newInstance(
                     court = court,
                     date = date,
                     time = time,
                     total = total,
-                    deposit = deposit,
                     bookingCode = bookingCode,
-                    note = note
+                    passPrice = price,
+                    deadline = deadlineStr
                 )
             )
         }
@@ -78,10 +98,13 @@ class PostPassFragment : Fragment(R.layout.fragment_post_pass) {
         private const val ARG_TOTAL = "total"
         private const val ARG_DEPOSIT = "deposit"
         private const val ARG_CODE = "code"
+        private const val ARG_DAY = "day"
+        private const val ARG_START = "start"
 
         fun newInstance(
             court: String, date: String, time: String,
-            total: Int, deposit: Int, bookingCode: String
+            total: Int, deposit: Int, bookingCode: String,
+            day: String? = null, startHour: Int? = null
         ) = PostPassFragment().apply {
             arguments = Bundle().apply {
                 putString(ARG_COURT, court)
@@ -90,6 +113,8 @@ class PostPassFragment : Fragment(R.layout.fragment_post_pass) {
                 putInt(ARG_TOTAL, total)
                 putInt(ARG_DEPOSIT, deposit)
                 putString(ARG_CODE, bookingCode)
+                if (day != null) putString(ARG_DAY, day)
+                if (startHour != null) putInt(ARG_START, startHour)
             }
         }
     }

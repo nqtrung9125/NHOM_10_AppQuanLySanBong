@@ -20,15 +20,15 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
             <LinearLayout style="@style/KhNoteSuccess">
-                <TextView style="@style/KhNoteSuccessTitle" android:text="Yêu cầu đã gửi đến nhân viên" />
-                <TextView style="@style/KhNoteSuccessBody" android:text="CK202611200003 · Bạn sẽ nhận thông báo khi có đối phù hợp." />
+                <TextView android:id="@+id/tv_req_banner_title" style="@style/KhNoteSuccessTitle" android:text="Yêu cầu đã gửi đến nhân viên" />
+                <TextView android:id="@+id/tv_req_banner_body" style="@style/KhNoteSuccessBody" android:text="Đang tải yêu cầu..." />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhCompactCard">
-                <TextView style="@style/KhCardTitle" android:text="Đội Minh Anh · 5 người" />
-                <TextView style="@style/KhCardStatus" android:text="Chờ nhân viên ghép đôi" />
-                <TextView style="@style/KhCardMeta" android:text="Bóng đá 5 · 20/11 · 18:00 – 19:00" />
-                <TextView style="@style/KhCardDetail" android:text="Trung bình · Tối đa 250.000đ/đội" />
+                <TextView android:id="@+id/tv_req_title" style="@style/KhCardTitle" android:text="—" />
+                <TextView android:id="@+id/tv_req_status" style="@style/KhCardStatus" android:text="—" />
+                <TextView android:id="@+id/tv_req_meta" style="@style/KhCardMeta" android:text="—" />
+                <TextView android:id="@+id/tv_req_detail" style="@style/KhCardDetail" android:text="—" />
             </LinearLayout>
 
             <LinearLayout android:layout_marginTop="12dp" style="@style/KhNoteInfo">
