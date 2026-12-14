@@ -5,14 +5,12 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.BookingStatus
-import com.nhom10.appquanlysanbong.data.DemoData
-import com.nhom10.appquanlysanbong.data.PassData
 import com.nhom10.appquanlysanbong.data.PassItem
 import com.nhom10.appquanlysanbong.databinding.FragmentReceiveSuccessBinding
 import com.nhom10.appquanlysanbong.ui.booking.BookingDetailFragment
 import com.nhom10.appquanlysanbong.ui.common.vnd
 import com.nhom10.appquanlysanbong.ui.courts.CourtListFragment
+import com.nhom10.appquanlysanbong.ui.history.BookingHistoryFragment
 
 /** KH-25 Nhận sân chuyển nhượng thành công. */
 class ReceiveSuccessFragment : Fragment(R.layout.fragment_receive_success) {
@@ -24,8 +22,8 @@ class ReceiveSuccessFragment : Fragment(R.layout.fragment_receive_success) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val code = arguments?.getString(ARG_CODE) ?: PassData.samplePasses.first().passCode
-        passItem = PassData.samplePasses.firstOrNull { it.passCode == code } ?: PassData.samplePasses.first()
+        @Suppress("DEPRECATION")
+        passItem = requireArguments().getSerializable(ARG_ITEM) as PassItem
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -34,8 +32,14 @@ class ReceiveSuccessFragment : Fragment(R.layout.fragment_receive_success) {
 
         val navigator = requireActivity() as Navigator
 
-        binding.qrCode.setMatrix(PassData.samplePasses.first().let { DemoData.QR_SAMPLE })
-        binding.tvBookingCode.text = "DS2026101600031"
+        binding.appbar.tvAppbarTitle.text = "Nhận sân thành công"
+        binding.appbar.btnBack.setOnClickListener {
+            navigator.navigateAsRoot(BookingHistoryFragment())
+        }
+
+        val bookingId = requireNotNull(requireArguments().getString("booking_id"))
+
+        binding.tvBookingCode.text = bookingId
         binding.tvCourt.text = passItem.courtName
         binding.tvDate.text = passItem.date
         binding.tvTime.text = passItem.time
@@ -43,18 +47,9 @@ class ReceiveSuccessFragment : Fragment(R.layout.fragment_receive_success) {
         binding.tvDeposit.text = passItem.depositVnd.vnd()
         binding.tvRemain.text = passItem.remainVnd.vnd()
 
+        binding.btnViewBooking.isEnabled = passItem.passCode.isNotBlank()
         binding.btnViewBooking.setOnClickListener {
-            navigator.navigateTo(
-                BookingDetailFragment.newInstance(
-                    status = BookingStatus.DEPOSIT_PAID,
-                    court = passItem.courtName,
-                    date = passItem.date,
-                    time = passItem.time,
-                    total = passItem.totalVnd,
-                    deposit = passItem.depositVnd,
-                    code = "DS2026101600031"
-                )
-            )
+            navigator.navigateTo(BookingDetailFragment.forBooking(bookingId))
         }
 
         binding.btnHome.setOnClickListener {
@@ -68,9 +63,12 @@ class ReceiveSuccessFragment : Fragment(R.layout.fragment_receive_success) {
     }
 
     companion object {
-        private const val ARG_CODE = "pass_code"
-        fun newInstance(code: String) = ReceiveSuccessFragment().apply {
-            arguments = Bundle().apply { putString(ARG_CODE, code) }
+        private const val ARG_ITEM = "pass_item"
+        fun newInstance(item: PassItem, bookingId: String) = ReceiveSuccessFragment().apply {
+            arguments = Bundle().apply {
+                putSerializable(ARG_ITEM, item)
+                putString("booking_id", bookingId)
+            }
         }
     }
 }

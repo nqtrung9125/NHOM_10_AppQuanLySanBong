@@ -157,7 +157,7 @@
                         android:id="@+id/tv_deposit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="120.000đ"
+                        android:text="—"
                         android:textColor="@color/brand"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -221,14 +221,14 @@
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_warning" />
+                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_warning" android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:text="Khi có người nhận và thanh toán, booking chuyển sang tên họ. Bạn nhận lại 120.000đ tiền cọc và không thể dùng sân này nữa."
+                    android:text="Khi có người nhận và thanh toán, booking chuyển sang tên họ. Bạn nhận lại — tiền cọc và không thể dùng sân này nữa."
                     android:textColor="#92400E"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -243,7 +243,7 @@
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_info" />
+                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_info" android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="0dp"

@@ -4,13 +4,21 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background" android:tag="kh_light_status">
+    android:background="@color/background">
+
+    <include
+        android:id="@+id/appbar"
+        layout="@layout/view_appbar" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:clipToPadding="false" android:paddingHorizontal="@dimen/screen_padding" android:paddingTop="20dp" android:paddingBottom="16dp" android:scrollbars="none">
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingTop="16dp"
+        android:paddingBottom="24dp"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -19,7 +27,15 @@
             android:orientation="vertical">
 
             <!-- Checkmark Circle -->
-            <ImageView android:layout_marginTop="16dp" android:background="@drawable/bg_logo_circle" android:layout_width="56dp" android:layout_height="56dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_kh_result_check" />
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_logo_circle"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/ic_kh_result_check"
+                android:contentDescription="@null" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -34,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Booking đã chuyển sang tên bạn · Xuất trình mã QR"
+                android:text="Booking đã chuyển sang tên bạn · Xuất trình mã đặt sân"
                 android:textColor="@color/text_muted"
                 android:textSize="13sp" />
 
@@ -48,11 +64,6 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <com.nhom10.appquanlysanbong.ui.widget.QrCodeView
-                    android:id="@+id/qr_code"
-                    android:layout_width="160dp"
-                    android:layout_height="160dp"
-                    android:contentDescription="@string/cd_qr" />
 
                 <TextView
                     android:id="@+id/tv_booking_code"
@@ -65,9 +76,14 @@
                     android:textStyle="bold" />
 
                 <ImageView
-                    android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
                     android:layout_marginTop="14dp"
-                    android:layout_marginBottom="14dp" android:src="@drawable/ic_kh_qr_dash"  android:scaleType="centerInside" android:importantForAccessibility="no" />
+                    android:layout_marginBottom="14dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_kh_qr_dash"
+                    android:contentDescription="@null" />
 
                 <!-- Trạng thái -->
                 <LinearLayout
@@ -251,7 +267,14 @@
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_warning" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:background="@drawable/bg_icon_circle"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:src="@drawable/ic_ql_warning"
+                    android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="0dp"

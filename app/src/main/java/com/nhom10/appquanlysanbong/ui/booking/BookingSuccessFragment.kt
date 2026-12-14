@@ -7,15 +7,15 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.nhom10.appquanlysanbong.Navigator
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.DemoData
 import com.nhom10.appquanlysanbong.data.BookingStatus
+import com.nhom10.appquanlysanbong.data.booking.BookingRules
 import com.nhom10.appquanlysanbong.databinding.FragmentBookingSuccessBinding
 import com.nhom10.appquanlysanbong.ui.common.toastComingSoon
 import com.nhom10.appquanlysanbong.ui.common.vnd
 import com.nhom10.appquanlysanbong.ui.courts.CourtListFragment
 import com.nhom10.appquanlysanbong.ui.booking.CancelBookingFragment
 
-/** KH-07 Thanh toán cọc thành công: mã QR và thông tin booking. */
+/** KH-07 Thanh toán cọc thành công: mã đặt sân và thông tin booking. */
 class BookingSuccessFragment : Fragment(R.layout.fragment_booking_success) {
 
     private var _binding: FragmentBookingSuccessBinding? = null
@@ -31,8 +31,8 @@ class BookingSuccessFragment : Fragment(R.layout.fragment_booking_success) {
         val total = args.getInt(ARG_TOTAL)
         val deposit = args.getInt(ARG_DEPOSIT)
 
-        binding.qrCode.setMatrix(DemoData.QR_SAMPLE)
-        binding.tvBookingCode.text = args.getString(ARG_CODE)
+        val code = args.getString(ARG_CODE).orEmpty()
+        binding.tvBookingCode.text = code
 
         binding.rowCourt.tvRowLabel.setText(R.string.summary_court)
         binding.rowCourt.tvRowValue.text = args.getString(ARG_COURT)
@@ -44,7 +44,7 @@ class BookingSuccessFragment : Fragment(R.layout.fragment_booking_success) {
         binding.rowTotal.tvRowValue.text = total.vnd()
 
         binding.rowDeposit.tvRowLabel.text =
-            getString(R.string.row_deposit_paid, DemoData.DEPOSIT_PERCENT)
+            getString(R.string.row_deposit_paid, BookingRules.DEPOSIT_PERCENT)
         binding.rowDeposit.tvRowValue.text = deposit.vnd()
         binding.rowDeposit.tvRowValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.brand))
         binding.rowDeposit.tvRowValue.setTypeface(Typeface.DEFAULT_BOLD)

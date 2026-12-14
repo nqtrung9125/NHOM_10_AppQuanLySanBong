@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="0dp"
-    android:layout_height="44dp"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/choice_touch_target"
+    android:minWidth="@dimen/choice_touch_target"
     android:layout_weight="1"
-    android:background="@drawable/bg_filter"
+    android:background="@drawable/bg_choice_control"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center"
-    android:textColor="@color/text_primary"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="6dp"
+    android:textColor="@color/choice_text"
     android:textSize="@dimen/text_label" />

@@ -13,3 +13,11 @@
 .externalNativeBuild
 .cxx
 local.properties
+/backend/**/bin/
+/backend/**/obj/
+/backend/**/appsettings.Local.json
+/backend/**/.env
+hs_err_pid*.log
+replay_pid*.log
+/.codex/
+/backend/**/.vs/

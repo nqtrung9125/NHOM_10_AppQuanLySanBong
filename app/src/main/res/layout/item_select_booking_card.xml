@@ -5,6 +5,9 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     android:background="@drawable/bg_card"
+    android:clipToOutline="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -35,8 +38,9 @@
             android:id="@+id/tv_status_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_pill"
-            android:backgroundTint="#E0E7FF"
+            android:backgroundTint="@color/status_active_surface"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
             android:text="Đã thanh toán cọc"

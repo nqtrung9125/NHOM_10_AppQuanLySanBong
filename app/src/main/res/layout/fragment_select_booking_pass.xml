@@ -39,7 +39,7 @@
                 android:orientation="horizontal"
                 android:padding="14dp">
 
-                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_info" />
+                <ImageView android:background="@drawable/bg_icon_circle" android:layout_width="20dp" android:layout_height="20dp" android:scaleType="center" android:importantForAccessibility="no" android:src="@drawable/ic_ql_info" android:contentDescription="@null" />
 
                 <TextView
                     android:layout_width="0dp"

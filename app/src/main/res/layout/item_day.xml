@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="0dp"
+    android:layout_width="@dimen/choice_touch_target"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:background="@drawable/bg_filter"
+    android:background="@drawable/bg_choice_control"
+    android:minHeight="@dimen/choice_touch_target"
     android:clickable="true"
     android:focusable="true"
-    android:gravity="center_horizontal"
+    android:gravity="center"
     android:orientation="vertical"
     android:paddingTop="8dp"
     android:paddingBottom="8dp">
@@ -15,7 +16,9 @@
         android:id="@+id/tvWeekday"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/text_muted"
+        android:duplicateParentState="true"
+        android:importantForAccessibility="no"
+        android:textColor="@color/choice_text"
         android:textSize="12sp" />
 
     <TextView
@@ -23,7 +26,9 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:textColor="@color/text_primary"
+        android:duplicateParentState="true"
+        android:importantForAccessibility="no"
+        android:textColor="@color/choice_text"
         android:textSize="16sp"
         android:textStyle="bold" />
 </LinearLayout>

@@ -11,6 +11,8 @@
         layout="@layout/view_appbar" />
 
     <ScrollView
+        android:id="@+id/bookingContent"
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -41,7 +43,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Sân B1 · Pickleball"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
@@ -50,6 +52,7 @@
                         android:id="@+id/tv_status_badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
                         android:background="@drawable/bg_pill"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
@@ -63,7 +66,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Thứ Hai, 19/10/2026 · 18:00 – 19:30"
+                    android:text="—"
                     android:textColor="@color/text_muted"
                     android:textSize="12sp" />
 
@@ -86,7 +89,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="end"
-                        android:text="DS2026101900021"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -109,6 +112,7 @@
                     android:layout_height="24dp"
                     android:background="@drawable/bg_icon_circle"
                     android:gravity="center"
+                    android:importantForAccessibility="no"
                     android:text="i"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -171,6 +175,9 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="20dp"
                 android:background="@drawable/bg_button_primary"
+                android:clipToOutline="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:text="Thanh toán cọc"
                 android:textColor="@android:color/white"
@@ -184,6 +191,9 @@
                 android:layout_height="48dp"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_outline"
+                android:clipToOutline="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:text="Hủy booking"
                 android:textSize="14sp"
