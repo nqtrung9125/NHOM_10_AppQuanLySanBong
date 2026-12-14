@@ -908,7 +908,7 @@ BEGIN
         INSERT PHIEU_DAT_SAN (MaDatSan,MaKH, MaSan, MaNVLap, BatDauDat, KetThucDat, NgayLap,
                                  HanGiuCho, TienSanDaChot, TienCocYeuCau)
         VALUES (@MaDatSan,@MaKH, @MaSan, @MaNVLap, @BatDau, @KetThuc, @BayGio, @Han, @Gia, ROUND(@Gia * 0.30, 0));
-        
+
         COMMIT;
     END TRY
     BEGIN CATCH

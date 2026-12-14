@@ -199,7 +199,7 @@ app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
     app.MapGet("/", () => Results.Redirect("/swagger"));
-}       
+}
 app.MapControllers();
 try
 {

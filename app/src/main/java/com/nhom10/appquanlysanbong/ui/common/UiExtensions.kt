@@ -80,4 +80,3 @@ internal fun Reservation.statusTone(displayedState: ReservationState = state): T
     displayedState == ReservationState.CHECKED_IN && awaitingSettlement -> Tone.WARNING
     else -> displayedState.statusTone
 }
-

@@ -30,7 +30,7 @@ dotnet run --project backend/VaoSan.API/VaoSan.API.csproj
 Script tự nhận diện SQL Server đang chạy (`localhost`, `.\SQLDEV`, `.\SQLEXPRESS`), tạo database `LTTD_Nhom10_VaoSan`, chạy đủ `01` → `09-demo-accounts.sql` và sinh `backend\VaoSan.API\appsettings.Local.json` kèm `Jwt:SigningKey`. Nếu gặp lỗi `error: 26` hoặc `-1` khi chạy Backend, hãy mở **SQL Server Configuration Manager** → bật **TCP/IP** rồi **Restart** dịch vụ SQL Server.
 
 ---
-    
+
 ### Cách cài thủ công (3 bước)
 
 #### Bước 1 · Khởi tạo cơ sở dữ liệu SQL Server
