@@ -49,18 +49,19 @@ class BookingRepository(context: Context, private val clock: () -> Long = System
 
     fun isFree(courtId: String, day: String, start: Int, end: Int): Boolean {
         val now = clock()
-        return catalog.find(courtId)?.available == true && start in 5..21 && end in (start + 1)..22 &&
+        val court = catalog.find(courtId)?.takeIf { it.available } ?: return false
+        return start in 5..21 && end in (start + 1)..22 &&
             ScheduleDays.startMillis(day, start) > now &&
-            read().none { BookingRules.overlaps(it, courtId, day, start, end, now) }
+            read().none { BookingRules.overlaps(it, court.id, day, start, end, now) }
     }
 
     fun availableHours(courtId: String, day: String): Set<Int> {
-        if (catalog.find(courtId)?.available != true) return emptySet()
+        val court = catalog.find(courtId)?.takeIf { it.available } ?: return emptySet()
         val now = clock()
         val reservations = read()
         return (5..21).filterTo(mutableSetOf()) { hour ->
             ScheduleDays.startMillis(day, hour) > now &&
-                reservations.none { BookingRules.overlaps(it, courtId, day, hour, hour + 1, now) }
+                reservations.none { BookingRules.overlaps(it, court.id, day, hour, hour + 1, now) }
         }
     }
 

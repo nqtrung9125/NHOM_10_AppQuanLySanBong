@@ -133,7 +133,13 @@ class AuthUiTest {
                 name = it.resources.getResourceEntryName(id)
             }
             if (visible) return
-            check(SystemClock.elapsedRealtime() < deadline) { "Không mở được màn hình có trường $name." }
+            check(SystemClock.elapsedRealtime() < deadline) {
+                var screen = ""
+                activity.onActivity { host ->
+                    screen = host.supportFragmentManager.findFragmentById(R.id.fragment_container)?.javaClass?.simpleName.orEmpty()
+                }
+                "Không thấy $name trong $screen. Vai trò " + SessionStore.current.role + ", yêu cầu đăng nhập " + SessionStore.reauthentication.value
+            }
             SystemClock.sleep(200)
         }
     }

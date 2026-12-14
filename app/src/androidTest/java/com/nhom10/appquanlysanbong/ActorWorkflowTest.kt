@@ -94,6 +94,7 @@ class ActorWorkflowTest {
         assertEquals(800_000, hold.total)
         assertEquals(240_000, hold.deposit)
         assertFalse(bookings.isFree("D2", friday, 18, 19))
+        assertFalse(18 in bookings.availableHours("D2", friday))
         assertTrue(bookings.isFree("D2", friday, 19, 20))
         signIn(Role.CUSTOMER)
         assertEquals(hold.id, BookingRepository(context) { now }.mine().single().id)
@@ -101,7 +102,7 @@ class ActorWorkflowTest {
         bookings.payDeposit(hold.id, DepositMethod.TRANSFER)
         signIn(Role.RECEPTION)
         val receipt = BookingRepository(context) { now }.operations().single { it.id == hold.id }
-        assertEquals("D2", receipt.courtId)
+        assertEquals("SAN_7A", receipt.courtId)
         assertEquals(DepositMethod.TRANSFER, receipt.depositMethod)
         assertEquals(ReservationState.PAID, receipt.state)
     }
