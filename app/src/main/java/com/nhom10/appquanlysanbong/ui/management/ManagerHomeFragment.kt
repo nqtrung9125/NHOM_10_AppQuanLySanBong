@@ -1,27 +1,37 @@
 package com.nhom10.appquanlysanbong.ui.management
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
+import androidx.lifecycle.lifecycleScope
 import com.nhom10.appquanlysanbong.R
-import com.nhom10.appquanlysanbong.data.booking.BookingRepository
-import com.nhom10.appquanlysanbong.data.booking.Reservation
-import com.nhom10.appquanlysanbong.data.booking.ReservationState
-import com.nhom10.appquanlysanbong.data.booking.ScheduleDays
-import com.nhom10.appquanlysanbong.data.booking.isStaffExample
-import com.nhom10.appquanlysanbong.data.courts.CourtCatalog
+import com.nhom10.appquanlysanbong.data.remote.AuthResult
+import com.nhom10.appquanlysanbong.data.remote.ManagementDashboard
+import com.nhom10.appquanlysanbong.data.remote.ManagementDashboardRepository
+import com.nhom10.appquanlysanbong.data.remote.ManagementLiveTotals
+import com.nhom10.appquanlysanbong.data.remote.ManagementStaffRepository
+import com.nhom10.appquanlysanbong.data.session.Role
 import com.nhom10.appquanlysanbong.ui.common.DashboardStat
 import com.nhom10.appquanlysanbong.ui.common.StaffAction
 import com.nhom10.appquanlysanbong.ui.common.WorkspaceContent
+import com.nhom10.appquanlysanbong.ui.common.WorkspaceContent.Tone
 import com.nhom10.appquanlysanbong.ui.common.WorkspaceFragment
-import com.nhom10.appquanlysanbong.ui.common.actions
-import com.nhom10.appquanlysanbong.ui.common.filters
+import com.nhom10.appquanlysanbong.ui.common.actionGrid
 import com.nhom10.appquanlysanbong.ui.common.occupancy
 import com.nhom10.appquanlysanbong.ui.common.statistics
 import com.nhom10.appquanlysanbong.ui.common.vnd
-import com.nhom10.appquanlysanbong.data.session.Role
+import com.nhom10.appquanlysanbong.ui.reception.CourtOperationsFragment
+import com.nhom10.appquanlysanbong.data.remote.NotificationRepository
+import com.nhom10.appquanlysanbong.ui.auth.ChangePasswordFragment
+import com.nhom10.appquanlysanbong.ui.notifications.NotificationsFragment
+import com.nhom10.appquanlysanbong.ui.reception.ReceptionProfileFragment
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.roundToInt
 
 class ManagerHomeFragment : WorkspaceFragment() {
     override val role = Role.MANAGER
@@ -29,158 +39,246 @@ class ManagerHomeFragment : WorkspaceFragment() {
     protected override val tabs = Page.entries.map { StaffTab(it.label, it.icon) }
     private val page get() = Page.entries[selectedTab]
     override val title get() = page.title
-    private var filter = Filter.ALL
-    private var refundHistory = false
+    private var selectedDay: String? = null
+    private var serverToday: String? = null
+    private var dashboard: ManagementDashboard? = null
+    private var pendingSwaps: Int? = null
+    private var swapQueueUnavailable = false
+    private var failure: String? = null
+    private var request: Job? = null
+    private var unreadCount: Int? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        filter = Filter.entries.firstOrNull { it.name == savedInstanceState?.getString("booking_filter") } ?: filter
-        refundHistory = savedInstanceState?.getBoolean("refund_history") ?: refundHistory
-        if (session.current.role == role) BookingRepository(requireContext()).ensureStaffExamples()
+        if (savedInstanceState != null) selectedDay = savedInstanceState.getString("dashboard_day")
+        dashboard = null
+        failure = null
         super.onViewCreated(view, savedInstanceState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshPage()
+    }
+
+    override fun onPause() {
+        request?.cancel()
+        super.onPause()
+    }
+
+    override fun onTabChanged() = refreshPage()
+
+    override fun onTabClick(index: Int) {
+        when (index) {
+            Page.BOOKINGS.ordinal -> navigator.navigateTo(ManagerBookingsFragment())
+            Page.REFUNDS.ordinal -> navigator.navigateTo(ManagerRefundsFragment())
+            Page.INVOICES.ordinal -> navigator.navigateTo(ManagerInvoicesFragment())
+            else -> super.onTabClick(index)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putString("booking_filter", filter.name)
-        outState.putBoolean("refund_history", refundHistory)
+        outState.putString("dashboard_day", selectedDay)
     }
 
     override fun WorkspaceContent.content() {
-        val repository = BookingRepository(requireContext())
-        val bookings = repository.operations()
         when (page) {
-            Page.OVERVIEW -> overview(bookings)
-            Page.BOOKINGS -> bookingList(repository, bookings)
-            Page.REFUNDS -> refunds(repository, bookings)
+            Page.OVERVIEW -> overview()
+            Page.BOOKINGS -> button("Mở lịch đặt và tra cứu") { navigator.navigateTo(ManagerBookingsFragment()) }
+            Page.REFUNDS -> button("Mở yêu cầu hoàn cọc") { navigator.navigateTo(ManagerRefundsFragment()) }
+            Page.INVOICES -> button("Mở hóa đơn") { navigator.navigateTo(ManagerInvoicesFragment()) }
             Page.ACCOUNT -> staffAccount {
-                val today = ScheduleDays.date()
-                statistics(requireContext(),
-                    DashboardStat(bookings.count { it.state == ReservationState.REFUND_REQUESTED }.toString(), "Chờ hoàn cọc"),
-                    DashboardStat(bookings.count { it.day == today }.toString(), "Phiếu hôm nay"),
-                    DashboardStat(bookings.count { it.state == ReservationState.PASSING }.toString(), "Đang pass")
-                )
+                button("Thông tin cá nhân") { navigator.navigateTo(ReceptionProfileFragment.forManager()) }
+                button(unreadCount?.let { "Thông báo · $it chưa đọc" } ?: "Thông báo") {
+                    navigator.navigateTo(NotificationsFragment.forManager())
+                }
+                button("Đổi mật khẩu") { navigator.navigateTo(ChangePasswordFragment()) }
             }
         }
     }
 
-    private fun WorkspaceContent.overview(bookings: List<Reservation>) {
+    private fun refreshPage() {
+        request?.cancel()
+        if (session.current.role != role) return
+        if (page == Page.ACCOUNT) {
+            unreadCount = null
+            render()
+            request = viewLifecycleOwner.lifecycleScope.launch {
+                val result = NotificationRepository.unreadCount()
+                unreadCount = (result as? AuthResult.Success<Int>)?.data
+                render()
+            }
+            return
+        }
+        if (page != Page.OVERVIEW) return
+        dashboard = null
+        failure = null
+        pendingSwaps = null
+        swapQueueUnavailable = false
+        render()
+        val date = selectedDay
+        request = viewLifecycleOwner.lifecycleScope.launch {
+            when (val result = ManagementDashboardRepository.dashboard(date)) {
+                is AuthResult.Success -> {
+                    dashboard = result.data
+                    serverToday = result.data?.ngayHienTai ?: serverToday
+                    if (result.data == null) failure = "Máy chủ chưa trả dữ liệu tổng quan."
+                }
+                is AuthResult.Failure -> failure = result.message
+            }
+            render()
+            if (dashboard?.hienTai != null) {
+                pendingSwaps = countPendingSwaps()
+                swapQueueUnavailable = pendingSwaps == null
+                render()
+            }
+        }
+    }
+
+    private suspend fun countPendingSwaps(): Int? {
+        val requests = mutableSetOf<String>()
+        var pageNumber = 1
+        while (true) {
+            val data = when (val result = ManagementStaffRepository.swaps("CHO_DUYET", pageNumber)) {
+                is AuthResult.Success -> result.data ?: return null
+                is AuthResult.Failure -> return null
+            }
+            val before = requests.size
+            data.items.forEach { requests.add(it.maYeuCau) }
+            if (!data.hasMore) return requests.size
+            if (requests.size == before) return null
+            pageNumber++
+        }
+    }
+
+    private fun chooseDashboardDay() {
+        val initial = selectedDay ?: serverToday
+        val calendar = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"))
+        if (initial != null) {
+            val (year, month, day) = initial.split("-").map(String::toInt)
+            calendar.set(year, month - 1, day)
+        }
+        DatePickerDialog(requireContext(), { _, year, month, day ->
+            selectedDay = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day)
+            refreshPage()
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
+    }
+
+    private fun WorkspaceContent.overview() {
         val context = requireContext()
-        val day = ScheduleDays.date()
-        val today = bookings.filter { it.day == day && it.state.occupiesSlot }
-        val courts = CourtCatalog(context).all().filter { it.available }
-        val peakHours = 16 until 22
-        val bookingsByCourt = today.groupBy { it.courtId }
-        val usedHours = courts.associateWith { court ->
-            val courtBookings = bookingsByCourt[court.id].orEmpty()
-            peakHours.count { hour -> courtBookings.any { hour in it.start until it.end } }
+        val data = dashboard
+        val date = data?.ngay ?: selectedDay
+        val displayDate = date?.split("-")?.asReversed()?.joinToString("/") ?: "Hôm nay"
+        button("Chọn ngày · $displayDate") { chooseDashboardDay() }
+        if (selectedDay != null) button("Về hôm nay") {
+            selectedDay = null
+            refreshPage()
         }
-        val capacity = courts.size * peakHours.count()
-        val percent = if (capacity == 0) 0 else usedHours.values.sum() * 100 / capacity
-        val completedValue = today.filter { it.state == ReservationState.COMPLETED }.sumOf { it.total.toLong() }
-        val held = bookings.count { it.state == ReservationState.HELD }
-        val passing = bookings.count { it.state == ReservationState.PASSING }
-        val refunds = bookings.count { it.state == ReservationState.REFUND_REQUESTED }
+        if (data == null) {
+            val error = failure
+            if (error == null) paragraph("Đang tải tổng quan…")
+            else {
+                notice(error)
+                button("Thử lại") { refreshPage() }
+            }
+            approvals(null)
+            operationsActions()
+            return
+        }
 
-        heading(SimpleDateFormat("EEEE, dd/MM/yyyy", Locale.forLanguageTag("vi-VN"))
-            .format(ScheduleDays.calendar(day).time), size = 15f)
+        heading("Thu chi trong ngày")
         statistics(context,
-            DashboardStat(revenueLabel(completedValue), "Doanh thu", spokenValue = completedValue.vnd()),
-            DashboardStat(today.size.toString(), "Phiếu hôm nay"),
-            DashboardStat("$percent%", "Lấp đầy"),
-            DashboardStat(held.toString(), "Chờ cọc"),
-            DashboardStat(refunds.toString(), "Chờ hoàn"),
-            DashboardStat(passing.toString(), "Đang pass")
+            DashboardStat(data.thuChi.tongThu.vnd(), "Tổng thu", icon = R.drawable.ic_status_money),
+            DashboardStat(data.thuChi.thuRong.vnd(), "Thu ròng", icon = R.drawable.ic_status_money,
+                tone = if (data.thuChi.thuRong < 0) Tone.DANGER else Tone.SUCCESS)
         )
-        actions(context, "Cần xử lý",
-            StaffAction("Hoàn cọc chờ duyệt · $refunds", R.drawable.ic_check) {
-                refundHistory = false
-                openTab(Page.REFUNDS.ordinal)
-            },
-            StaffAction("Chờ thanh toán cọc · $held", R.drawable.ic_history) { showBookings(Filter.HELD) },
-            StaffAction("Tin pass chờ nhận · $passing", R.drawable.ic_ql_info) { showBookings(Filter.PASSING) }
-        )
-        card("Lấp đầy theo sân · 16:00–22:00") {
-            if (courts.isEmpty()) paragraph("Chưa có sân đang hoạt động.")
-            usedHours.forEach { (court, hours) ->
-                occupancy(context, court.name, hours * 100 / peakHours.count())
+        approvals(data.hienTai)
+        operationsActions()
+
+        card("Chi tiết thu chi") {
+            valueRow("Thu tiền cọc", data.thuChi.thuCoc.vnd())
+            valueRow("Thu tất toán", data.thuChi.thuTatToan.vnd())
+            valueRow("Chi hoàn cọc", data.thuChi.chiHoanCoc.vnd())
+            button("Báo cáo thu chi", primary = true) {
+                navigator.navigateTo(ManagerCashFlowFragment.forDay(data.ngay))
             }
         }
-        button("Xem lịch đặt sân") { showBookings(Filter.ALL) }
+        card("Lịch đặt trong ngày") {
+            valueRow("Lượt đặt có hiệu lực", data.luotDat.toString())
+            valueRow("Tỷ lệ lấp đầy", percentLabel(data.lapDay.tyLe))
+            paragraph(if (data.hienTai == null) "Theo lịch giá có hiệu lực của ngày đã chọn."
+                else "Theo lịch giá có hiệu lực, loại sân đang bảo trì hoặc tạm đóng.")
+        }
+        val live = data.hienTai
+        if (live == null) paragraph("Số liệu vận hành trực tiếp chỉ hiển thị khi xem ngày hiện tại.")
+        else liveOverview(live)
+
+        card("Lấp đầy từng sân") {
+            if (data.lapDay.san.isEmpty()) paragraph("Chưa có sân trong danh mục.")
+            data.lapDay.san.forEach { court ->
+                val percent = court.tyLe
+                if (percent == null) valueRow(court.tenSan, "Không có dữ liệu")
+                else occupancy(context, court.tenSan, percent.roundToInt()).qlMetricValue.text = percentLabel(percent)
+            }
+        }
+        button("Tải lại") { refreshPage() }
     }
 
-    private fun revenueLabel(amount: Long): String {
+    private fun WorkspaceContent.approvals(live: ManagementLiveTotals?) {
+        heading("Chờ xử lý")
+        statistics(requireContext(),
+            DashboardStat(live?.choHoanCoc?.toString() ?: "—", "Hoàn cọc",
+                spokenValue = if (live == null) "Chưa có số liệu" else null,
+                icon = R.drawable.ic_status_money, tone = if (live == null) Tone.NEUTRAL else Tone.WARNING,
+                onClick = { navigator.navigateTo(ManagerRefundsFragment()) }),
+            DashboardStat(pendingSwaps?.toString() ?: "—", "Đổi ca",
+                spokenValue = if (pendingSwaps == null) "Chưa có số liệu" else null,
+                icon = R.drawable.ic_status_calendar, tone = if (pendingSwaps == null) Tone.NEUTRAL else Tone.WARNING,
+                onClick = { navigator.navigateTo(ManagerSwapRequestsFragment()) })
+        )
+        if (swapQueueUnavailable) paragraph("Chưa tải được số yêu cầu đổi ca.")
+    }
+
+    private fun WorkspaceContent.operationsActions() {
+        actionGrid(requireContext(), "Vận hành",
+            StaffAction("Lịch làm việc", R.drawable.ic_status_calendar, "Xem lịch và phân ca") {
+                navigator.navigateTo(ManagerWorkScheduleFragment())
+            },
+            StaffAction("Tình trạng sân", R.drawable.ic_status_court, "Xem tình trạng thực tế") {
+                navigator.navigateTo(CourtOperationsFragment.forRole(role))
+            }
+        )
+    }
+
+    private fun WorkspaceContent.liveOverview(live: ManagementLiveTotals) {
+        heading("Tình trạng sân hiện tại")
+        statistics(requireContext(),
+            DashboardStat(live.tongSan.toString(), "Tổng số sân"),
+            DashboardStat(live.dangSuDung.toString(), "Đang sử dụng", tone = Tone.INFO),
+            DashboardStat(live.conTrong.toString(), "Còn trống", tone = Tone.SUCCESS),
+            DashboardStat(live.coLich.toString(), "Có lịch"),
+            DashboardStat(live.baoTri.toString(), "Bảo trì", tone = Tone.DANGER),
+            DashboardStat(live.tamDong.toString(), "Tạm đóng", tone = Tone.NEUTRAL)
+        )
+        card("Các mục đang chờ") {
+            valueRow("Phiếu đang chờ cọc", live.choCoc.toString())
+            valueRow("Tin pass đang mở", live.tinPassDangMo.toString())
+        }
+    }
+
+    private fun percentLabel(percent: Double?): String {
+        if (percent == null) return "Không có dữ liệu"
         val format = NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN")).apply {
             maximumFractionDigits = 1
         }
-        return when {
-            amount >= 1_000_000 -> "${format.format(amount / 1_000_000.0)} tr"
-            amount >= 1_000 -> "${format.format(amount / 1_000.0)}k"
-            else -> amount.vnd()
-        }
-    }
-
-    private fun WorkspaceContent.refunds(repository: BookingRepository, bookings: List<Reservation>) {
-        val pending = bookings.filter { it.state == ReservationState.REFUND_REQUESTED }
-        filters(requireContext(), listOf("Chờ xử lý (${pending.size})", "Đã xử lý"), if (refundHistory) 1 else 0) {
-            refundHistory = it == 1
-            render()
-        }
-        val visible = if (refundHistory) bookings.filter { it.state == ReservationState.REFUNDED } else pending
-        bookingRows(repository, visible, if (refundHistory) "Chưa có phiếu đã hoàn cọc." else "Chưa có yêu cầu hoàn cọc.")
-    }
-
-    private fun showBookings(target: Filter) {
-        filter = target
-        openTab(Page.BOOKINGS.ordinal)
-    }
-
-    private fun WorkspaceContent.bookingList(repository: BookingRepository, bookings: List<Reservation>) {
-        filters(requireContext(), Filter.entries.map { it.label }, filter.ordinal) {
-            filter = Filter.entries[it]
-            render()
-        }
-        val day = ScheduleDays.date()
-        val result = bookings.filter { booking ->
-            when (filter) {
-                Filter.ALL -> true
-                Filter.TODAY -> booking.day == day
-                Filter.HELD -> booking.state == ReservationState.HELD
-                Filter.PASSING -> booking.state == ReservationState.PASSING
-            }
-        }.sortedWith(compareBy(Reservation::day, Reservation::start))
-        bookingRows(repository, result, "Chưa có booking trong mục này.")
-    }
-
-    private fun WorkspaceContent.bookingRows(
-        repository: BookingRepository, bookings: List<Reservation>, empty: String
-    ) {
-        if (bookings.isEmpty()) emptyState(empty)
-        bookings.forEach { booking ->
-            card(booking.courtName) {
-                badge(booking.state.label)
-                if (booking.isStaffExample) badge("Phiếu mẫu")
-                valueRow("Khách hàng", booking.contactName)
-                valueRow("Khung giờ", "${booking.dateLabel} · ${booking.timeLabel}")
-                valueRow("Mã phiếu", booking.id)
-                if (booking.state == ReservationState.REFUND_REQUESTED) {
-                    button("Duyệt hoàn ${booking.deposit.vnd()}", primary = true) {
-                        confirm("Duyệt hoàn cọc demo", "Khung giờ sẽ được mở lại khi duyệt.") {
-                            perform("Đã duyệt hoàn cọc.") { repository.refund(booking.id) }
-                        }
-                    }
-                }
-            }
-        }
+        return "${format.format(percent)}%"
     }
 
     private enum class Page(val label: String, val title: String, val icon: Int) {
-        OVERVIEW("Tổng quan", "Tổng quan hôm nay", R.drawable.ic_home),
+        OVERVIEW("Tổng quan", "Tổng quan quản lý", R.drawable.ic_home),
         BOOKINGS("Lịch đặt", "Lịch đặt sân", R.drawable.ic_history),
         REFUNDS("Hoàn cọc", "Xử lý hoàn cọc", R.drawable.ic_check),
-        ACCOUNT("Cá nhân", "Tài khoản quản lý", R.drawable.ic_person)
-    }
-
-    private enum class Filter(val label: String) {
-        ALL("Tất cả"), TODAY("Hôm nay"), HELD("Chờ cọc"), PASSING("Đang pass")
+        ACCOUNT("Cá nhân", "Tài khoản quản lý", R.drawable.ic_person),
+        INVOICES("Hóa đơn", "Hóa đơn quản lý", R.drawable.ic_kh_split_bill_info)
     }
 }

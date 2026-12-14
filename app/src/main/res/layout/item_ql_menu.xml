@@ -2,18 +2,19 @@
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content" android:minHeight="52dp"
+    android:layout_height="wrap_content"
+    android:minHeight="60dp"
     android:gravity="center_vertical"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
+    android:padding="12dp"
+    android:background="@drawable/bg_card"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     android:orientation="horizontal">
     <FrameLayout
         android:id="@+id/qlMenuIconBox"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:layout_marginEnd="12dp"
         android:background="@drawable/bg_lt_account_icon">
         <ImageView
@@ -23,17 +24,35 @@
             android:layout_gravity="center"
 
             android:scaleType="center"
-            android:importantForAccessibility="no" />
+            android:importantForAccessibility="no"
+            android:contentDescription="@null" />
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/qlMenuLabel"
+    <LinearLayout
+        android:id="@+id/qlMenuText"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:textSize="15sp"
-        android:textColor="@color/text_primary"
-        android:includeFontPadding="false" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/qlMenuLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/qlMenuDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:includeFontPadding="false"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/qlMenuChevron"
@@ -42,5 +61,6 @@
         android:layout_marginStart="4dp"
         android:src="@drawable/ic_lt_account_chevron"
         android:scaleType="center"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="no"
+        android:contentDescription="@null" />
 </LinearLayout>
